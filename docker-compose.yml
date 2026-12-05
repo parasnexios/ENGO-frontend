@@ -1,0 +1,25 @@
+services:
+  engo-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: engo-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "127.0.0.1:8026:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  engo-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: engo-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8027:80"
+    depends_on:
+      - engo-backend
+
