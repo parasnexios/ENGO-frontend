@@ -160,7 +160,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="app-shell">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -170,7 +170,7 @@ export const App: React.FC = () => {
         currentUser={currentUser}
       />
 
-      <main style={{ flex: 1, maxWidth: '1400px', width: '100%', margin: '0 auto', padding: '24px' }}>
+      <main className="app-main">
         {/* Global data error banner */}
         {dataError && (
           <div

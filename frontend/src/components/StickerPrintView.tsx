@@ -42,7 +42,7 @@ export const StickerPrintView: React.FC<StickerPrintViewProps> = ({ selectedDono
             <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Stickers Per Page:</span>
             <select
               className="input-control"
-              style={{ width: '130px' }}
+              style={{ width: 'auto', minWidth: '185px' }}
               value={gridLayout}
               onChange={(e: any) => setGridLayout(e.target.value)}
             >

@@ -151,7 +151,7 @@ npm run dev
 
 ## 🔗 API Endpoints
 
-Base URL: `http://localhost:4008/api/v1`
+Base URL: `http://localhost:3000/api/v1`
 
 | Module | Endpoint Prefix | Description |
 |--------|----------------|-------------|
