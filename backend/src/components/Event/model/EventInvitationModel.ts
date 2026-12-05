@@ -1,4 +1,4 @@
-import { FindOptions, Transaction, WhereOptions } from 'sequelize'
+import { Transaction } from 'sequelize'
 import { IEventInvitationType } from '../types'
 import { eventInvitationSchema } from '../schema'
 import { donorSchema } from '../../Donor/schema'

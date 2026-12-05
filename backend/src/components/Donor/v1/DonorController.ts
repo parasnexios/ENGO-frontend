@@ -1,5 +1,4 @@
 import STATUS_CODES from 'http-status-codes'
-import { Sequelize } from 'sequelize'
 import { CustomRequest, CustomResponse } from '../../../environment'
 import { createResponse } from '../../../utils/helper'
 import { logger } from '../../../utils/logger'
