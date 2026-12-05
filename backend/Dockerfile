@@ -8,6 +8,8 @@ RUN apk add --no-cache bash
 
 RUN npm install 
 
+ENV NODE_OPTIONS="--max-old-space-size=2048"
+
 RUN npm run build
 
 CMD ["npm", "start"]
