@@ -1,0 +1,171 @@
+{
+  "INVALID_ACCESS_TOKEN": "Invalid access token.",
+  "SERVER_ERROR_MESSAGE": "Internal Server Error.",
+  "SERVICE_UNAVAILABLE": "Service is unavailable. Please try after some time.",
+  "JWT_DECODE_ERROR": "Error during JWT decode.",
+  "ACCESS_FORBIDDEN": "Access forbidden.",
+  "ACCESS_DENIED": "You don't have permission for this module.",
+  "VALIDATIONS": {
+    "required": "%s is required.",
+    "invalid": "%s is invalid.",
+    "authorization": {
+      "required": "The Authorization Token is Required."
+    },
+    "search": {
+      "valid": "Please enter valid JSON."
+    },
+    "page": {
+      "valid": "Please enter valid page."
+    },
+    "records_per_page": {
+      "valid": "Please enter valid records per page."
+    },
+    "sort_order": {
+      "valid": "Please enter valid sort order."
+    },
+    "sort_by": {
+      "valid": "Please enter valid sort by."
+    },
+    "show_all": {
+      "valid": "Please provide valid show all value."
+    },
+    "status": {
+      "valid": "Please enter valid status."
+    }
+  },
+  "SERVER_ERROR": "SERVER_ERROR",
+  "CATEGORY": {
+    "LIST": "Categories listed successfully.",
+    "DETAILS": "Category details fetched successfully.",
+    "NOT_EXIST": "Category does not exist.",
+    "ALREADY_EXISTS": "Category already exists.",
+    "CREATE": "Category created successfully.",
+    "UPDATE": "Category updated successfully.",
+    "DELETE": "Category deleted successfully."
+  },
+  "AUTH": {
+    "LOGIN": "Logged in successfully.",
+    "LOGOUT": "Logged out successfully.",
+    "ME": "Current user fetched successfully.",
+    "INVALID_CREDENTIALS": "Invalid email or password."
+  },
+  "SERVICE_REPORT": {
+    "LIST": "Service reports listed successfully.",
+    "DETAILS": "Service report details fetched successfully.",
+    "NOT_EXIST": "Service report does not exist.",
+    "ALREADY_EXISTS": "A service report already exists for this ticket.",
+    "CREATE": "Service report logged successfully.",
+    "DELETE": "Service report deleted successfully."
+  },
+  "FEEDBACK": {
+    "LIST": "Feedback listed successfully.",
+    "DETAILS": "Feedback fetched successfully.",
+    "NOT_EXIST": "Feedback link is invalid or has expired.",
+    "ALREADY_SUBMITTED": "Feedback has already been submitted for this ticket.",
+    "SUBMIT": "Thank you for your feedback."
+  },
+  "INVENTORY_ITEM": {
+    "LIST": "Inventory items listed successfully.",
+    "DETAILS": "Inventory item details fetched successfully.",
+    "NOT_EXIST": "Inventory item does not exist.",
+    "ALREADY_EXISTS": "An inventory item with this part number already exists.",
+    "CREATE": "Inventory item created successfully.",
+    "UPDATE": "Inventory item updated successfully.",
+    "DELETE": "Inventory item deleted successfully."
+  },
+  "SPARE_REQUEST": {
+    "LIST": "Spare requests listed successfully.",
+    "DETAILS": "Spare request details fetched successfully.",
+    "NOT_EXIST": "Spare request does not exist.",
+    "CREATE": "Spare request created successfully.",
+    "DELETE": "Spare request deleted successfully.",
+    "STATUS_UPDATE": "Spare request status updated successfully.",
+    "INVALID_STATUS": "Invalid spare request status.",
+    "STOCK_VERIFIED": "Stock verified and reserved successfully.",
+    "NO_PART_NO": "This spare request has no part number to verify against inventory.",
+    "INSUFFICIENT_STOCK": "Not enough stock available for this part."
+  },
+  "CALL": {
+    "LIST": "Calls listed successfully.",
+    "DETAILS": "Call details fetched successfully.",
+    "NOT_EXIST": "Call does not exist.",
+    "CREATE": "Call logged and ticket created successfully.",
+    "DELETE": "Call deleted successfully."
+  },
+  "QUOTATION": {
+    "LIST": "Quotations listed successfully.",
+    "DETAILS": "Quotation details fetched successfully.",
+    "NOT_EXIST": "Quotation does not exist.",
+    "ALREADY_EXISTS": "A quotation already exists for this spare request.",
+    "CREATE": "Quotation payment link created and sent successfully.",
+    "PAYMENT_RECORDED": "Payment recorded successfully.",
+    "DISPATCH": "Quotation marked dispatched successfully.",
+    "NOT_PAID": "This quotation has not been paid yet."
+  },
+  "NOTIFICATION": {
+    "LIST": "Notifications listed successfully.",
+    "DETAILS": "Notification details fetched successfully.",
+    "NOT_EXIST": "Notification does not exist."
+  },
+  "REPORT": {
+    "CALLS": "Calls report fetched successfully.",
+    "MACHINE_PROBLEMS": "Machine problems report fetched successfully.",
+    "SPARE_SALES": "Spare sales report fetched successfully.",
+    "FEEDBACK": "Feedback report fetched successfully.",
+    "PENDING_ACTIONS": "Pending actions report fetched successfully.",
+    "KPI_SUMMARY": "KPI summary fetched successfully."
+  },
+  "CUSTOMER": {
+    "LIST": "Customers listed successfully.",
+    "DETAILS": "Customer details fetched successfully.",
+    "NOT_EXIST": "Customer does not exist.",
+    "ALREADY_EXISTS": "A customer with this phone number already exists.",
+    "CREATE": "Customer created successfully.",
+    "UPDATE": "Customer updated successfully.",
+    "DELETE": "Customer deleted successfully."
+  },
+  "MACHINE": {
+    "LIST": "Machines listed successfully.",
+    "DETAILS": "Machine details fetched successfully.",
+    "NOT_EXIST": "Machine does not exist.",
+    "WARRANTY": "Machine warranty status fetched successfully.",
+    "ALREADY_EXISTS": "A machine with this serial number already exists.",
+    "CREATE": "Machine created successfully.",
+    "UPDATE": "Machine updated successfully.",
+    "DELETE": "Machine deleted successfully."
+  },
+  "TICKET": {
+    "LIST": "Tickets listed successfully.",
+    "DETAILS": "Ticket details fetched successfully.",
+    "NOT_EXIST": "Ticket does not exist.",
+    "CREATE": "Ticket created successfully.",
+    "UPDATE": "Ticket updated successfully.",
+    "DELETE": "Ticket deleted successfully.",
+    "STATUS_UPDATE": "Ticket status updated successfully.",
+    "INVALID_STATUS": "Invalid ticket status.",
+    "INVALID_TRANSITION": "Cannot move a ticket from its current status directly to the selected status.",
+    "REASSIGN": "Ticket reassigned successfully.",
+    "ENGINEER_NOT_EXIST": "Selected engineer does not exist or is not a service engineer."
+  },
+  "USER": {
+    "LIST": "Users listed successfully.",
+    "DETAILS": "User details fetched successfully.",
+    "NOT_EXIST": "User does not exist.",
+    "ALREADY_EXISTS": "A user with this email already exists.",
+    "CREATE": "User created successfully.",
+    "UPDATE": "User updated successfully.",
+    "DELETE": "User deleted successfully."
+  },
+  "NEW_PASSWORD": {
+    "REQUIRED": "Please enter new password.",
+    "VALID": "Password must include at least one uppercase letter, one lowercase letter, one special character, one numeric character, and be 8-64 characters long."
+  },
+  "PASSWORD": {
+    "UPDATE": "Password updated successfully.",
+    "VALID": "Enter valid password ( 1 uppercase, 1 lowercase, 1 digit, 8-64 characters ).",
+    "OLD_PASSWORD": {
+      "INVALID": "Invalid login credentials"
+    }
+  },
+  "OLD_PASSWORD_REQUIRED": "Please enter old password."
+}
