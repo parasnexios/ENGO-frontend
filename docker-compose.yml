@@ -11,6 +11,7 @@ services:
       - "127.0.0.1:8026:3000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    networks: [default, web]
 
   engo-frontend:
     build:
@@ -22,4 +23,9 @@ services:
       - "127.0.0.1:8027:80"
     depends_on:
       - engo-backend
+    networks: [default, web]
+
+networks:
+  web:
+    external: true
 
