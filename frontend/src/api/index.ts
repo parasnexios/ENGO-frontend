@@ -1,6 +1,8 @@
 import { Donor, DonorCategory, NGOEvent, DashboardMetrics, GreetingItem, User } from '../types'
 
-const API_BASE = 'http://localhost:3000/engo/api/v1'
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? 'https://api-engo.torqaev.in/engo/api/v1' : 'http://localhost:3000/engo/api/v1')
 
 // ─── Token helpers ────────────────────────────────────────────────────────────
 
