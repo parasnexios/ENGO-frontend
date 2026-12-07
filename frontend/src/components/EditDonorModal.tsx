@@ -6,7 +6,7 @@ interface EditDonorModalProps {
   donor: Donor
   categories: DonorCategory[]
   onClose: () => void
-  onSave: (id: number, donor: Partial<Donor>) => void
+  onSave: (id: number, donor: Partial<Donor>) => Promise<void>
 }
 
 export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categories, onClose, onSave }) => {
@@ -23,6 +23,7 @@ export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categorie
   const [anniversaryDate, setAnniversaryDate] = useState(donor.anniversary_date || '')
   const [notes, setNotes] = useState(donor.notes || '')
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   // Re-initialise if donor prop changes
   useEffect(() => {
@@ -38,28 +39,35 @@ export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categorie
     setDob(donor.dob || '')
     setAnniversaryDate(donor.anniversary_date || '')
     setNotes(donor.notes || '')
+    setError(null)
   }, [donor])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !mobile.trim()) return
+    if (saving || !name.trim() || !mobile.trim()) return
+    setError(null)
     setSaving(true)
-    await onSave(donor.donor_id, {
-      name: name.trim(),
-      mobile: mobile.trim(),
-      email: email.trim() || undefined,
-      category_id: categoryId ? Number(categoryId) : undefined,
-      profession: profession.trim() || undefined,
-      address: address.trim() || undefined,
-      area: area.trim() || undefined,
-      city: city.trim() || undefined,
-      pincode: pincode.trim() || undefined,
-      dob: dob || undefined,
-      anniversary_date: anniversaryDate || undefined,
-      notes: notes.trim() || undefined
-    })
-    setSaving(false)
-    onClose()
+    try {
+      await onSave(donor.donor_id, {
+        name: name.trim(),
+        mobile: mobile.trim(),
+        email: email.trim() || undefined,
+        category_id: categoryId ? Number(categoryId) : undefined,
+        profession: profession.trim() || undefined,
+        address: address.trim() || undefined,
+        area: area.trim() || undefined,
+        city: city.trim() || undefined,
+        pincode: pincode.trim() || undefined,
+        dob: dob || undefined,
+        anniversary_date: anniversaryDate || undefined,
+        notes: notes.trim() || undefined
+      })
+      onClose()
+    } catch (err: any) {
+      setError(err?.message || 'Failed to update donor record.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -73,6 +81,20 @@ export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categorie
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {error && (
+            <div
+              style={{
+                background: 'rgba(239, 68, 68, 0.12)',
+                border: '1px solid rgba(239, 68, 68, 0.35)',
+                borderRadius: '8px',
+                color: '#fca5a5',
+                padding: '10px 14px',
+                fontSize: '0.875rem'
+              }}
+            >
+              {error}
+            </div>
+          )}
           {/* Row 1: Name & Mobile */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
             <div>

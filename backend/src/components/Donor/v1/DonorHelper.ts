@@ -1,6 +1,50 @@
 import { Op, Sequelize } from 'sequelize'
+import { donorModel } from '../model'
 
 class DonorHelper {
+  normalizeMobile(mobile: string): string {
+    const digits = mobile.replace(/\D/g, '')
+    if (digits.length === 12 && digits.startsWith('91')) {
+      return digits.slice(2)
+    }
+    if (digits.length === 11 && digits.startsWith('0')) {
+      return digits.slice(1)
+    }
+    return digits
+  }
+
+  async findDuplicateByMobile(mobile: string, excludeDonorId?: number): Promise<any> {
+    const trimmedMobile = mobile.trim()
+    const normalized = this.normalizeMobile(trimmedMobile)
+
+    const condition: any = { is_active: true }
+    if (excludeDonorId !== undefined && !isNaN(excludeDonorId)) {
+      condition.donor_id = { [Op.ne]: excludeDonorId }
+    }
+
+    if (normalized) {
+      const digitVariants = Array.from(
+        new Set([normalized, ...(normalized.length === 10 ? [`91${normalized}`, `0${normalized}`] : [])])
+      )
+      condition[Op.or] = [
+        { mobile: trimmedMobile },
+        Sequelize.where(Sequelize.fn('REGEXP_REPLACE', Sequelize.col('mobile'), '[^0-9]', '', 'g'), {
+          [Op.in]: digitVariants
+        })
+      ]
+    } else {
+      condition.mobile = trimmedMobile
+    }
+
+    return await donorModel.findOne({
+      condition,
+      other: {
+        attributes: ['donor_id', 'name', 'mobile'],
+        include: []
+      }
+    })
+  }
+
   buildFilterCondition(query: any) {
     const condition: any = { is_active: true }
 

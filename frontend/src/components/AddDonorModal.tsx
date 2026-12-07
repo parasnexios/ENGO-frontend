@@ -5,7 +5,7 @@ import { X } from 'lucide-react'
 interface AddDonorModalProps {
   categories: DonorCategory[]
   onClose: () => void
-  onSave: (donor: Partial<Donor>) => void
+  onSave: (donor: Partial<Donor>) => Promise<void>
 }
 
 export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClose, onSave }) => {
@@ -21,27 +21,36 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
   const [dob, setDob] = useState('')
   const [anniversaryDate, setAnniversaryDate] = useState('')
   const [notes, setNotes] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !mobile.trim()) return
+    if (saving || !name.trim() || !mobile.trim()) return
 
-    onSave({
-      name: name.trim(),
-      mobile: mobile.trim(),
-      email: email.trim() || undefined,
-      category_id: categoryId ? Number(categoryId) : undefined,
-      profession: profession.trim() || undefined,
-      address: address.trim() || undefined,
-      area: area.trim() || undefined,
-      city: city.trim() || undefined,
-      pincode: pincode.trim() || undefined,
-      dob: dob || undefined,
-      anniversary_date: anniversaryDate || undefined,
-      notes: notes.trim() || undefined
-    })
-
-    onClose()
+    setError(null)
+    setSaving(true)
+    try {
+      await onSave({
+        name: name.trim(),
+        mobile: mobile.trim(),
+        email: email.trim() || undefined,
+        category_id: categoryId ? Number(categoryId) : undefined,
+        profession: profession.trim() || undefined,
+        address: address.trim() || undefined,
+        area: area.trim() || undefined,
+        city: city.trim() || undefined,
+        pincode: pincode.trim() || undefined,
+        dob: dob || undefined,
+        anniversary_date: anniversaryDate || undefined,
+        notes: notes.trim() || undefined
+      })
+      onClose()
+    } catch (err: any) {
+      setError(err?.message || 'Failed to save donor record.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -55,6 +64,20 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {error && (
+            <div
+              style={{
+                background: 'rgba(239, 68, 68, 0.12)',
+                border: '1px solid rgba(239, 68, 68, 0.35)',
+                borderRadius: '8px',
+                color: '#fca5a5',
+                padding: '10px 14px',
+                fontSize: '0.875rem'
+              }}
+            >
+              {error}
+            </div>
+          )}
           {/* Row 1: Name & Mobile */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
             <div>
@@ -202,8 +225,8 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
             <button type="button" className="btn btn-secondary" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
-              Save Donor Record
+            <button type="submit" className="btn btn-primary" disabled={saving} style={{ opacity: saving ? 0.7 : 1 }}>
+              {saving ? 'Saving...' : 'Save Donor Record'}
             </button>
           </div>
         </form>

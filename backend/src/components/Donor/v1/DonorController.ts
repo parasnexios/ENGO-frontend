@@ -57,6 +57,15 @@ class DonorController {
     try {
       const { name, mobile, email, address, city, area, pincode, dob, anniversary_date, category_id, profession, notes } = req.body
 
+      const duplicate = await donorHelper.findDuplicateByMobile(mobile)
+      if (duplicate) {
+        return createResponse(
+          res,
+          STATUS_CODES.CONFLICT,
+          `Donor with mobile number "${mobile.trim()}" already exists (${duplicate.name}).`
+        )
+      }
+
       const donor = await donorModel.addOne({
         name: name.trim(),
         mobile: mobile.trim(),
@@ -89,6 +98,17 @@ class DonorController {
       }
 
       const { name, mobile, email, address, city, area, pincode, dob, anniversary_date, category_id, profession, notes, is_active } = req.body
+
+      if (mobile) {
+        const duplicate = await donorHelper.findDuplicateByMobile(mobile, Number(id))
+        if (duplicate) {
+          return createResponse(
+            res,
+            STATUS_CODES.CONFLICT,
+            `Another donor with mobile number "${mobile.trim()}" already exists (${duplicate.name}).`
+          )
+        }
+      }
 
       await donorModel.update(
         {

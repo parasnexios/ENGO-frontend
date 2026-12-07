@@ -106,13 +106,9 @@ export const App: React.FC = () => {
   }
 
   const handleCreateDonor = async (donorData: Partial<Donor>) => {
-    try {
-      await apiService.createDonor(donorData, handleUnauthorized)
-      setShowAddDonorModal(false)
-      loadAllData()
-    } catch (err: any) {
-      alert(`Failed to create donor: ${err.message}`)
-    }
+    await apiService.createDonor(donorData, handleUnauthorized)
+    setShowAddDonorModal(false)
+    loadAllData()
   }
 
   const handleDeleteDonor = async (id: number) => {
@@ -126,12 +122,8 @@ export const App: React.FC = () => {
   }
 
   const handleUpdateDonor = async (id: number, donorData: Partial<Donor>) => {
-    try {
-      await apiService.updateDonor(id, donorData, handleUnauthorized)
-      loadAllData()
-    } catch (err: any) {
-      alert(`Failed to update donor: ${err.message}`)
-    }
+    await apiService.updateDonor(id, donorData, handleUnauthorized)
+    loadAllData()
   }
 
   const handleCreateCategory = async (catData: Partial<DonorCategory>) => {
