@@ -2,6 +2,7 @@ import QRCode from 'qrcode'
 import fs from 'fs'
 import path from 'path'
 import { logger } from './logger'
+import WhatsAppMessageLogSchema from '../components/WhatsApp/schema/WhatsAppMessageLogSchema'
 
 // Dynamic loader for ESM-only Baileys module in CommonJS environment.
 // Using new Function to prevent TypeScript from converting this to require().
@@ -641,7 +642,40 @@ function formatTargetJid(targetNumber: string): string {
   return `${digits}@s.whatsapp.net`
 }
 
-export async function sendWhatsAppMessage(userId: string, targetNumber: string, message: string) {
+async function logWhatsAppMessage(params: {
+  userId: string
+  recipientNumber: string
+  recipientName?: string
+  jid?: string
+  message: string
+  source?: string
+  status: 'SENT' | 'FAILED'
+  errorMessage?: string
+}) {
+  try {
+    const numericUserId = Number(params.userId)
+    if (!numericUserId || isNaN(numericUserId)) return
+    await WhatsAppMessageLogSchema.create({
+      user_id: numericUserId,
+      recipient_name: params.recipientName || null,
+      recipient_number: params.recipientNumber,
+      jid: params.jid || null,
+      message: params.message,
+      source: params.source || 'DIRECT',
+      status: params.status,
+      error_message: params.errorMessage || null
+    })
+  } catch (err) {
+    logger.error(__filename, 'logWhatsAppMessage', '', 'Failed to persist WhatsApp message log', err)
+  }
+}
+
+export async function sendWhatsAppMessage(
+  userId: string,
+  targetNumber: string,
+  message: string,
+  meta?: { source?: string; recipientName?: string }
+) {
   const cleanNumber = formatTargetJid(targetNumber)
 
   let sock = activeSockets.get(userId)
@@ -674,17 +708,48 @@ export async function sendWhatsAppMessage(userId: string, targetNumber: string, 
       if (sentMsg?.key?.id && sentMsg.message) {
         saveMessage(userId, sentMsg.key.id, sentMsg.message)
       }
+      await logWhatsAppMessage({
+        userId,
+        recipientNumber: targetNumber.trim(),
+        recipientName: meta?.recipientName,
+        jid: cleanNumber,
+        message,
+        source: meta?.source || 'DIRECT',
+        status: 'SENT'
+      })
       return { success: true, mode: 'live', jid: cleanNumber }
     } catch (err: any) {
       logger.error(__filename, 'sendWhatsAppMessage', '', 'sendMessage error', err)
-      return { success: false, mode: 'error', error: err?.message || 'Send failed', jid: cleanNumber }
+      const errMsg = err?.message || 'Send failed'
+      await logWhatsAppMessage({
+        userId,
+        recipientNumber: targetNumber.trim(),
+        recipientName: meta?.recipientName,
+        jid: cleanNumber,
+        message,
+        source: meta?.source || 'DIRECT',
+        status: 'FAILED',
+        errorMessage: errMsg
+      })
+      return { success: false, mode: 'error', error: errMsg, jid: cleanNumber }
     }
   }
 
+  const notConnectedErr = 'WhatsApp not connected. Please scan the QR code to connect.'
+  await logWhatsAppMessage({
+    userId,
+    recipientNumber: targetNumber.trim(),
+    recipientName: meta?.recipientName,
+    jid: cleanNumber,
+    message,
+    source: meta?.source || 'DIRECT',
+    status: 'FAILED',
+    errorMessage: notConnectedErr
+  })
   return {
     success: false,
     mode: 'not_connected',
-    error: 'WhatsApp not connected. Please scan the QR code to connect.',
+    error: notConnectedErr,
     jid: cleanNumber
   }
 }

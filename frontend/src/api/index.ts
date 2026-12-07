@@ -1,4 +1,4 @@
-import { Donor, DonorCategory, NGOEvent, DashboardMetrics, GreetingItem, User, WhatsAppStatus } from '../types'
+import { Donor, DonorCategory, NGOEvent, DashboardMetrics, GreetingItem, User, WhatsAppStatus, WhatsAppMessageLog } from '../types'
 
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
@@ -269,6 +269,21 @@ export const apiService = {
       { method: 'POST', body: JSON.stringify({ numbers, message, delayMs }) },
       onUnauthorized
     )
+    return payload?.data ?? payload
+  },
+
+  getWhatsAppHistory: async (
+    params: { page?: number; limit?: number; search?: string; status?: string; source?: string } = {},
+    onUnauthorized?: () => void
+  ): Promise<{ total: number; page: number; limit: number; totalPages: number; logs: WhatsAppMessageLog[] }> => {
+    const query = new URLSearchParams(
+      Object.fromEntries(
+        Object.entries(params)
+          .filter(([, v]) => v !== '' && v != null)
+          .map(([k, v]) => [k, String(v)])
+      )
+    ).toString()
+    const payload = await apiFetch(`/whatsapp/history${query ? `?${query}` : ''}`, {}, onUnauthorized)
     return payload?.data ?? payload
   }
 }

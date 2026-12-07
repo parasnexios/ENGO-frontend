@@ -54,7 +54,10 @@ class GreetingController {
         if (channel === 'WHATSAPP') {
           const userId = String(req.user?.userId || req.custom?.user_id || '')
           if (userId && (isWhatsAppConnected(userId) || hasRegisteredSession(userId))) {
-            const waResult = await sendWhatsAppMessage(userId, donor.mobile, message)
+            const waResult = await sendWhatsAppMessage(userId, donor.mobile, message, {
+              source: 'GREETING',
+              recipientName: donor.name
+            })
             whatsapp_sent = !!waResult.success
             deliveryStatus = whatsapp_sent ? 'SENT' : 'PENDING'
           }

@@ -81,4 +81,17 @@ export interface WhatsAppStatus {
   qrCodeUrl: string | null
 }
 
+export interface WhatsAppMessageLog {
+  log_id: number
+  user_id: number
+  recipient_name?: string | null
+  recipient_number: string
+  jid?: string | null
+  message: string
+  source: string
+  status: 'SENT' | 'FAILED'
+  error_message?: string | null
+  created_at: string
+}
+
 export type ActiveTab = 'dashboard' | 'donors' | 'categories' | 'greetings' | 'events' | 'stickers' | 'whatsapp'

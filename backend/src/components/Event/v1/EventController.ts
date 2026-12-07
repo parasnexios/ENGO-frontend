@@ -172,7 +172,10 @@ class EventController {
         const phone = donor.mobile.replace(/\D/g, '')
         let sentLive = false
         if (canSendLive) {
-          const sendRes = await sendWhatsAppMessage(userId, donor.mobile, message)
+          const sendRes = await sendWhatsAppMessage(userId, donor.mobile, message, {
+            source: 'EVENT',
+            recipientName: donor.name
+          })
           sentLive = !!sendRes.success
           if (sentLive) whatsappSentCount++
           await new Promise((r) => setTimeout(r, 800))

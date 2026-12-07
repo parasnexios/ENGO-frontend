@@ -1,7 +1,9 @@
 import STATUS_CODES from 'http-status-codes'
+import { Op } from 'sequelize'
 import { CustomRequest, CustomResponse } from '../../../environment'
 import { createResponse } from '../../../utils/helper'
 import { logger } from '../../../utils/logger'
+import WhatsAppMessageLogSchema from '../schema/WhatsAppMessageLogSchema'
 import {
   startWhatsAppSession,
   disconnectWhatsAppSession,
@@ -105,13 +107,16 @@ class WhatsAppController {
   async sendMessage(req: CustomRequest, res: CustomResponse) {
     try {
       const userId = this.getUserId(req)
-      const { number, message } = req.body
+      const { number, message, recipientName } = req.body
 
       if (!number || !message) {
         return createResponse(res, STATUS_CODES.BAD_REQUEST, 'Both "number" and "message" are required.')
       }
 
-      const result = await sendWhatsAppMessage(userId, String(number), String(message))
+      const result = await sendWhatsAppMessage(userId, String(number), String(message), {
+        source: 'DIRECT',
+        recipientName: recipientName ? String(recipientName) : undefined
+      })
       if (!result.success) {
         return createResponse(res, STATUS_CODES.BAD_REQUEST, result.error || 'Message could not be sent.', {
           mode: result.mode,
@@ -152,7 +157,7 @@ class WhatsAppController {
       const results = []
       let sentCount = 0
       for (const item of targets) {
-        const resSingle = await sendWhatsAppMessage(userId, item.number, item.message)
+        const resSingle = await sendWhatsAppMessage(userId, item.number, item.message, { source: 'BULK' })
         if (resSingle.success) sentCount++
         results.push({ number: item.number, status: resSingle })
         if (delayMs > 0) {
@@ -168,6 +173,55 @@ class WhatsAppController {
     } catch (error: any) {
       logger.error(__filename, 'sendBulk', '', 'Failed to process bulk WhatsApp send', error)
       return createResponse(res, STATUS_CODES.INTERNAL_SERVER_ERROR, 'Failed to process bulk WhatsApp send.')
+    }
+  }
+
+  async getHistory(req: CustomRequest, res: CustomResponse) {
+    try {
+      const userId = Number(this.getUserId(req))
+      const page = Math.max(1, Number(req.query.page) || 1)
+      const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20))
+      const offset = (page - 1) * limit
+
+      const condition: any = {}
+      if (userId && !isNaN(userId)) {
+        condition.user_id = userId
+      }
+
+      if (req.query.status && ['SENT', 'FAILED'].includes(String(req.query.status).toUpperCase())) {
+        condition.status = String(req.query.status).toUpperCase()
+      }
+
+      if (req.query.source) {
+        condition.source = String(req.query.source).toUpperCase()
+      }
+
+      if (req.query.search) {
+        const search = String(req.query.search).trim()
+        condition[Op.or] = [
+          { recipient_number: { [Op.iLike]: `%${search}%` } },
+          { recipient_name: { [Op.iLike]: `%${search}%` } },
+          { message: { [Op.iLike]: `%${search}%` } }
+        ]
+      }
+
+      const result = await WhatsAppMessageLogSchema.findAndCountAll({
+        where: condition,
+        order: [['created_at', 'DESC']],
+        limit,
+        offset
+      })
+
+      return createResponse(res, STATUS_CODES.OK, 'WhatsApp message history fetched successfully.', {
+        total: result.count,
+        page,
+        limit,
+        totalPages: Math.ceil(result.count / limit),
+        logs: result.rows
+      })
+    } catch (error: any) {
+      logger.error(__filename, 'getHistory', '', 'Failed to fetch WhatsApp message history', error)
+      return createResponse(res, STATUS_CODES.INTERNAL_SERVER_ERROR, 'Failed to fetch WhatsApp message history.')
     }
   }
 }
