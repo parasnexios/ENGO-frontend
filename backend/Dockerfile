@@ -4,7 +4,7 @@ WORKDIR /usr/src/app
 
 COPY . .
 
-RUN apk add --no-cache bash
+RUN apk add --no-cache bash git
 
 RUN npm install 
 
