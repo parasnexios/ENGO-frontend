@@ -9,6 +9,7 @@ import { DonorCategoryView } from './components/DonorCategoryView'
 import { GreetingView } from './components/GreetingView'
 import { EventView } from './components/EventView'
 import { StickerPrintView } from './components/StickerPrintView'
+import { WhatsAppView } from './components/WhatsAppView'
 import { AddDonorModal } from './components/AddDonorModal'
 
 export const App: React.FC = () => {
@@ -238,7 +239,11 @@ export const App: React.FC = () => {
             )}
 
             {activeTab === 'greetings' && (
-              <GreetingView birthdays={todaysBirthdays} anniversaries={todaysAnniversaries} />
+              <GreetingView
+                birthdays={todaysBirthdays}
+                anniversaries={todaysAnniversaries}
+                onUnauthorized={handleUnauthorized}
+              />
             )}
 
             {activeTab === 'events' && (
@@ -254,6 +259,8 @@ export const App: React.FC = () => {
             {activeTab === 'stickers' && (
               <StickerPrintView selectedDonors={selectedDonorsList} allDonors={donors} />
             )}
+
+            {activeTab === 'whatsapp' && <WhatsAppView onUnauthorized={handleUnauthorized} />}
           </>
         ) : null}
       </main>

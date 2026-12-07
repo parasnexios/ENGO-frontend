@@ -4,6 +4,7 @@ import { createResponse } from '../../../utils/helper'
 import { logger } from '../../../utils/logger'
 import { eventModel, eventInvitationModel } from '../model'
 import { donorModel } from '../../Donor/model'
+import { hasRegisteredSession, isWhatsAppConnected, sendWhatsAppMessage } from '../../../utils/whatsappService'
 import eventHelper from './EventHelper'
 
 class EventController {
@@ -152,8 +153,13 @@ class EventController {
 
       await eventInvitationModel.addMany(invitationRecords)
 
-      // Build WhatsApp invitation links for each donor
-      const invitationLinks = (donors.rows as any[]).map((donor: any) => {
+      // Build WhatsApp invitation links for each donor & send directly if WhatsApp Web is connected
+      const userId = String(req.user?.userId || req.custom?.user_id || '')
+      const canSendLive = channel === 'WHATSAPP' && userId && (isWhatsAppConnected(userId) || hasRegisteredSession(userId))
+      let whatsappSentCount = 0
+
+      const invitationLinks = []
+      for (const donor of donors.rows as any[]) {
         const message =
           `Dear ${donor.name},\n\n` +
           `You are cordially invited to our upcoming event:\n\n` +
@@ -164,18 +170,29 @@ class EventController {
           `\nWe look forward to your gracious presence.\n\nWith warm regards,\nENGO NGO Team`
 
         const phone = donor.mobile.replace(/\D/g, '')
-        return {
+        let sentLive = false
+        if (canSendLive) {
+          const sendRes = await sendWhatsAppMessage(userId, donor.mobile, message)
+          sentLive = !!sendRes.success
+          if (sentLive) whatsappSentCount++
+          await new Promise((r) => setTimeout(r, 800))
+        }
+
+        invitationLinks.push({
           donor_id: donor.donor_id,
           name: donor.name,
           mobile: donor.mobile,
           whatsapp_link: `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`,
-          message
-        }
-      })
+          message,
+          sent_live: sentLive
+        })
+      }
 
-      return createResponse(res, STATUS_CODES.OK, `Event invitations sent for ${donor_ids.length} donors.`, {
+      return createResponse(res, STATUS_CODES.OK, `Event invitations processed for ${donor_ids.length} donors.`, {
         event_id: id,
         sent_count: donor_ids.length,
+        whatsapp_sent_count: whatsappSentCount,
+        whatsapp_connected: !!canSendLive,
         channel,
         invitation_links: invitationLinks
       })

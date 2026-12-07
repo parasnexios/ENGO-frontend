@@ -12,7 +12,8 @@ import {
   UserCheck,
   Menu,
   X,
-  Plus
+  Plus,
+  QrCode
 } from 'lucide-react'
 
 interface NavbarProps {
@@ -51,7 +52,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'categories', label: 'Categories', icon: <Tags size={18} /> },
     { id: 'greetings', label: 'Greetings', icon: <Gift size={18} /> },
     { id: 'events', label: 'Events & Camps', icon: <Calendar size={18} /> },
-    { id: 'stickers', label: 'Stickers & Labels', icon: <Printer size={18} /> }
+    { id: 'stickers', label: 'Stickers & Labels', icon: <Printer size={18} /> },
+    { id: 'whatsapp', label: 'WhatsApp Web', icon: <QrCode size={18} /> }
   ]
 
   return (

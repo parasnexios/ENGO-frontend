@@ -7,6 +7,7 @@ import EventRoutes from '../components/Event/v1'
 import GreetingRoutes from '../components/Greeting/v1'
 import StickerRoutes from '../components/Sticker/v1'
 import DashboardRoutes from '../components/Dashboard/v1'
+import WhatsAppRoutes from '../components/WhatsApp/v1'
 import { CURRENT_API_VERSION, NIVARAN_URL } from '../utils/constants'
 
 /**
@@ -21,4 +22,5 @@ export default (app: Application) => {
   app.use(NIVARAN_URL + '/' + CURRENT_API_VERSION + '/greeting', GreetingRoutes)
   app.use(NIVARAN_URL + '/' + CURRENT_API_VERSION + '/sticker', StickerRoutes)
   app.use(NIVARAN_URL + '/' + CURRENT_API_VERSION + '/dashboard', DashboardRoutes)
+  app.use(NIVARAN_URL + '/' + CURRENT_API_VERSION + '/whatsapp', WhatsAppRoutes)
 }

@@ -6,6 +6,7 @@ import greetingHelper from './GreetingHelper'
 import { greetingModel } from '../model'
 import { donorModel } from '../../Donor/model'
 import sendEmailService from '../../../services/sendEmailService'
+import { hasRegisteredSession, isWhatsAppConnected, sendWhatsAppMessage } from '../../../utils/whatsappService'
 
 class GreetingController {
   async getTodaysGreetings(req: CustomRequest, res: CustomResponse) {
@@ -42,12 +43,22 @@ class GreetingController {
 
       let deliveryStatus = 'SENT'
       let whatsapp_link: string | null = null
+      let whatsapp_sent = false
       let email_sent = false
 
-      // ── WhatsApp: generate deep link ──────────────────────────────────────
+      // ── WhatsApp: send via connected WhatsApp Web session if available, plus deep link ──
       if (channel === 'WHATSAPP' || channel === 'SMS') {
         const phone = donor.mobile.replace(/\D/g, '')
         whatsapp_link = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`
+
+        if (channel === 'WHATSAPP') {
+          const userId = String(req.user?.userId || req.custom?.user_id || '')
+          if (userId && (isWhatsAppConnected(userId) || hasRegisteredSession(userId))) {
+            const waResult = await sendWhatsAppMessage(userId, donor.mobile, message)
+            whatsapp_sent = !!waResult.success
+            deliveryStatus = whatsapp_sent ? 'SENT' : 'PENDING'
+          }
+        }
       }
 
       // ── Email: actually send via nodemailer ───────────────────────────────
@@ -104,6 +115,7 @@ class GreetingController {
       return createResponse(res, STATUS_CODES.OK, 'Greeting processed successfully.', {
         log,
         whatsapp_link,
+        whatsapp_sent,
         email_sent,
         channel,
         donor: { name: donor.name, mobile: donor.mobile, email: donor.email }

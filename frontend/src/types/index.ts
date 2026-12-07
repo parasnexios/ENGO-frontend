@@ -73,4 +73,12 @@ export interface DashboardMetrics {
   upcomingEvents: NGOEvent[]
 }
 
-export type ActiveTab = 'dashboard' | 'donors' | 'categories' | 'greetings' | 'events' | 'stickers'
+export interface WhatsAppStatus {
+  isConnected: boolean
+  isRegistered: boolean
+  phoneNumber: string | null
+  jid: string | null
+  qrCodeUrl: string | null
+}
+
+export type ActiveTab = 'dashboard' | 'donors' | 'categories' | 'greetings' | 'events' | 'stickers' | 'whatsapp'

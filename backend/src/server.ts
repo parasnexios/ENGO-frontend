@@ -14,6 +14,7 @@ import app from './app'
 import sequelize from './utils/dbConfig'
 import { CURRENT_API_VERSION, NIVARAN_URL } from './utils/constants'
 import { startGreetingCronJob } from './jobs/greetingCron'
+import { restoreAllSessions } from './utils/whatsappService'
 
 let server: Server
 const port: number = Number(process.env.PORT) || 3000
@@ -28,6 +29,9 @@ const port: number = Number(process.env.PORT) || 3000
     })
 
     startGreetingCronJob()
+    restoreAllSessions().catch((err) => {
+      logger.error(__filename, 'restoreAllSessions', '', 'Failed to restore WhatsApp sessions', err)
+    })
   } catch (err) {
     logger.error(__filename, '', '', `Unable to connect to the server`, err)
     process.exit(1)

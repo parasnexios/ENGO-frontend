@@ -1,4 +1,4 @@
-import { Donor, DonorCategory, NGOEvent, DashboardMetrics, GreetingItem, User } from '../types'
+import { Donor, DonorCategory, NGOEvent, DashboardMetrics, GreetingItem, User, WhatsAppStatus } from '../types'
 
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
@@ -186,10 +186,87 @@ export const apiService = {
     eventId: number,
     donorIds: number[],
     onUnauthorized?: () => void
-  ): Promise<{ invitation_links: any[]; sent_count: number }> => {
+  ): Promise<{ invitation_links: any[]; sent_count: number; whatsapp_sent_count?: number; whatsapp_connected?: boolean }> => {
     const payload = await apiFetch(
       `/event/${eventId}/invite`,
       { method: 'POST', body: JSON.stringify({ donor_ids: donorIds, channel: 'WHATSAPP' }) },
+      onUnauthorized
+    )
+    return payload?.data ?? payload
+  },
+
+  sendGreetingManual: async (
+    donorId: number,
+    type: 'BIRTHDAY' | 'ANNIVERSARY',
+    channel: 'WHATSAPP' | 'SMS' | 'EMAIL' = 'WHATSAPP',
+    customMessage?: string,
+    onUnauthorized?: () => void
+  ): Promise<{ whatsapp_sent?: boolean; whatsapp_link?: string; email_sent?: boolean }> => {
+    const payload = await apiFetch(
+      '/greeting/send',
+      {
+        method: 'POST',
+        body: JSON.stringify({ donor_id: donorId, type, channel, custom_message: customMessage })
+      },
+      onUnauthorized
+    )
+    return payload?.data ?? payload
+  },
+
+  // WhatsApp Web (QR Scan & Direct Messaging)
+  getWhatsAppStatus: async (onUnauthorized?: () => void): Promise<WhatsAppStatus> => {
+    const payload = await apiFetch('/whatsapp/status', {}, onUnauthorized)
+    return payload?.data ?? payload
+  },
+
+  connectWhatsApp: async (onUnauthorized?: () => void): Promise<WhatsAppStatus> => {
+    const payload = await apiFetch('/whatsapp/connect', { method: 'POST' }, onUnauthorized)
+    return payload?.data ?? payload
+  },
+
+  waitWhatsAppPairing: async (onUnauthorized?: () => void): Promise<WhatsAppStatus> => {
+    const payload = await apiFetch('/whatsapp/wait-pairing', { method: 'POST' }, onUnauthorized)
+    return payload?.data ?? payload
+  },
+
+  requestWhatsAppPairingCode: async (
+    phoneNumber: string,
+    onUnauthorized?: () => void
+  ): Promise<{ pairingCode: string; message: string }> => {
+    const payload = await apiFetch(
+      '/whatsapp/pairing-code',
+      { method: 'POST', body: JSON.stringify({ phoneNumber }) },
+      onUnauthorized
+    )
+    return payload?.data ?? payload
+  },
+
+  disconnectWhatsApp: async (onUnauthorized?: () => void): Promise<void> => {
+    await apiFetch('/whatsapp/disconnect', { method: 'POST' }, onUnauthorized)
+  },
+
+  sendWhatsAppMessage: async (
+    number: string,
+    message: string,
+    onUnauthorized?: () => void
+  ): Promise<{ recipient: string; result: { success: boolean; mode: string; jid: string } }> => {
+    const payload = await apiFetch(
+      '/whatsapp/send-message',
+      { method: 'POST', body: JSON.stringify({ number, message }) },
+      onUnauthorized
+    )
+    return payload?.data ?? payload
+  },
+
+  sendWhatsAppBulk: async (
+    numbers: string[],
+    message: string,
+    delayMs = 1500,
+    onUnauthorized?: () => void
+  ): Promise<{ totalCount: number; sentCount: number; results: any[] }> => {
+    const payload = await apiFetch(
+      '/whatsapp/send-bulk',
+      { method: 'POST', body: JSON.stringify({ numbers, message, delayMs }) },
       onUnauthorized
     )
     return payload?.data ?? payload

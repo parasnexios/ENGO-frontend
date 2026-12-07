@@ -1,15 +1,18 @@
 import React, { useState } from 'react'
 import { GreetingItem } from '../types'
-import { Cake, Heart, Send, MessageSquare, Mail, Phone, CheckCircle2 } from 'lucide-react'
+import { apiService } from '../api'
+import { Cake, Heart, MessageSquare, Mail, Phone, CheckCircle2 } from 'lucide-react'
 
 interface GreetingViewProps {
   birthdays: GreetingItem[]
   anniversaries: GreetingItem[]
+  onUnauthorized?: () => void
 }
 
-export const GreetingView: React.FC<GreetingViewProps> = ({ birthdays, anniversaries }) => {
+export const GreetingView: React.FC<GreetingViewProps> = ({ birthdays, anniversaries, onUnauthorized }) => {
   const [activeTab, setActiveTab] = useState<'birthdays' | 'anniversaries'>('birthdays')
   const [sentLog, setSentLog] = useState<string[]>([])
+  const [sendingKey, setSendingKey] = useState<string | null>(null)
 
   const currentList = activeTab === 'birthdays' ? birthdays : anniversaries
 
@@ -17,6 +20,28 @@ export const GreetingView: React.FC<GreetingViewProps> = ({ birthdays, anniversa
     const key = `${type}-${donorId}`
     if (!sentLog.includes(key)) {
       setSentLog([...sentLog, key])
+    }
+  }
+
+  const handleSendWhatsApp = async (item: GreetingItem) => {
+    const key = `${item.type}-${item.donor.donor_id}`
+    setSendingKey(key)
+    try {
+      const res = await apiService.sendGreetingManual(
+        item.donor.donor_id,
+        item.type,
+        'WHATSAPP',
+        item.message,
+        onUnauthorized
+      )
+      handleMarkSent(item.donor.donor_id, item.type)
+      if (!res.whatsapp_sent && (res.whatsapp_link || item.whatsapp_link)) {
+        window.open(res.whatsapp_link || item.whatsapp_link, '_blank', 'noopener,noreferrer')
+      }
+    } catch (err: any) {
+      alert(`Failed to send WhatsApp greeting: ${err?.message || 'Unknown error'}`)
+    } finally {
+      setSendingKey(null)
     }
   }
 
@@ -95,16 +120,14 @@ export const GreetingView: React.FC<GreetingViewProps> = ({ birthdays, anniversa
 
                 {/* Dispatch Options Buttons */}
                 <div style={{ display: 'flex', gap: '10px' }}>
-                  <a
-                    href={item.whatsapp_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
                     className="btn btn-success"
-                    style={{ flex: 1, textDecoration: 'none' }}
-                    onClick={() => handleMarkSent(item.donor.donor_id, item.type)}
+                    style={{ flex: 1 }}
+                    disabled={sendingKey === logKey}
+                    onClick={() => handleSendWhatsApp(item)}
                   >
-                    <MessageSquare size={16} /> Send via WhatsApp
-                  </a>
+                    <MessageSquare size={16} /> {sendingKey === logKey ? 'Sending...' : 'Send via WhatsApp'}
+                  </button>
 
                   <button
                     className="btn btn-secondary btn-sm"

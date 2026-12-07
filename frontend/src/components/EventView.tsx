@@ -69,7 +69,9 @@ export const EventView: React.FC<EventViewProps> = ({ events, donors, onAddEvent
       setInvitedEvents((prev) => [...new Set([...prev, eventId])])
       setInvitationLinks(links)
 
-      if (links.length > 0) {
+      if (result?.whatsapp_connected && (result?.whatsapp_sent_count ?? 0) > 0) {
+        alert(`✅ WhatsApp invitations sent directly to ${result.whatsapp_sent_count} of ${targetIds.length} donor(s).`)
+      } else if (links.length > 0) {
         setShowLinksModal(true)
       } else {
         alert(`✅ Invitations recorded for ${targetIds.length} donors.`)
