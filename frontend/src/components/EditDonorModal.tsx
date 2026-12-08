@@ -1,23 +1,28 @@
 import React, { useState, useEffect } from 'react'
 import { Donor, DonorCategory } from '../types'
 import { X } from 'lucide-react'
+import { getCityOptions, toTitleCaseInput } from '../utils/donorHelpers'
 
 interface EditDonorModalProps {
   donor: Donor
   categories: DonorCategory[]
+  donors?: Donor[]
   onClose: () => void
   onSave: (id: number, donor: Partial<Donor>) => Promise<void>
 }
 
-export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categories, onClose, onSave }) => {
+export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categories, donors = [], onClose, onSave }) => {
   const [name, setName] = useState(donor.name || '')
   const [mobile, setMobile] = useState(donor.mobile || '')
+  const [mobile2, setMobile2] = useState(donor.mobile_2 || '')
+  const [companyName, setCompanyName] = useState(donor.company_name || '')
   const [email, setEmail] = useState(donor.email || '')
   const [categoryId, setCategoryId] = useState(donor.category_id?.toString() || '')
   const [profession, setProfession] = useState(donor.profession || '')
   const [address, setAddress] = useState(donor.address || '')
   const [area, setArea] = useState(donor.area || '')
   const [city, setCity] = useState(donor.city || '')
+  const [customCityMode, setCustomCityMode] = useState(false)
   const [pincode, setPincode] = useState(donor.pincode || '')
   const [dob, setDob] = useState(donor.dob || '')
   const [anniversaryDate, setAnniversaryDate] = useState(donor.anniversary_date || '')
@@ -25,16 +30,21 @@ export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categorie
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const cityOptions = getCityOptions(donors)
+
   // Re-initialise if donor prop changes
   useEffect(() => {
     setName(donor.name || '')
     setMobile(donor.mobile || '')
+    setMobile2(donor.mobile_2 || '')
+    setCompanyName(donor.company_name || '')
     setEmail(donor.email || '')
     setCategoryId(donor.category_id?.toString() || '')
     setProfession(donor.profession || '')
     setAddress(donor.address || '')
     setArea(donor.area || '')
     setCity(donor.city || '')
+    setCustomCityMode(false)
     setPincode(donor.pincode || '')
     setDob(donor.dob || '')
     setAnniversaryDate(donor.anniversary_date || '')
@@ -49,8 +59,10 @@ export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categorie
     setSaving(true)
     try {
       await onSave(donor.donor_id, {
-        name: name.trim(),
+        name: toTitleCaseInput(name.trim()),
         mobile: mobile.trim(),
+        mobile_2: mobile2.trim() || undefined,
+        company_name: companyName.trim() || undefined,
         email: email.trim() || undefined,
         category_id: categoryId ? Number(categoryId) : undefined,
         profession: profession.trim() || undefined,
@@ -95,15 +107,27 @@ export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categorie
               {error}
             </div>
           )}
-          {/* Row 1: Name & Mobile */}
+          {/* Row 1: Name & Company */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Donor Name *</label>
-              <input type="text" required className="input-control" value={name} onChange={(e) => setName(e.target.value)} />
+              <input type="text" required className="input-control" value={name} onChange={(e) => setName(toTitleCaseInput(e.target.value))} />
             </div>
+            <div>
+              <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Company Name</label>
+              <input type="text" className="input-control" value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
+            </div>
+          </div>
+
+          {/* Row 1b: Primary Mobile & Extra Mobile */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Mobile Number *</label>
               <input type="text" required className="input-control" value={mobile} onChange={(e) => setMobile(e.target.value)} />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Extra Mobile Number</label>
+              <input type="text" className="input-control" value={mobile2} onChange={(e) => setMobile2(e.target.value)} />
             </div>
           </div>
 
@@ -144,7 +168,36 @@ export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categorie
             </div>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>City</label>
-              <input type="text" className="input-control" value={city} onChange={(e) => setCity(e.target.value)} />
+              {!customCityMode ? (
+                <select
+                  className="input-control"
+                  value={city}
+                  onChange={(e) => {
+                    if (e.target.value === '__OTHER__') {
+                      setCustomCityMode(true)
+                      setCity('')
+                    } else {
+                      setCity(e.target.value)
+                    }
+                  }}
+                >
+                  <option value="">Select City</option>
+                  {city && !cityOptions.includes(city) && <option value={city}>{city}</option>}
+                  {cityOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                  <option value="__OTHER__">+ Other City...</option>
+                </select>
+              ) : (
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <input type="text" className="input-control" placeholder="Enter city name" value={city} onChange={(e) => setCity(e.target.value)} />
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCustomCityMode(false)}>
+                    List
+                  </button>
+                </div>
+              )}
             </div>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Pincode</label>
@@ -156,11 +209,11 @@ export const EditDonorModal: React.FC<EditDonorModalProps> = ({ donor, categorie
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Date of Birth</label>
-              <input type="date" className="input-control" value={dob} onChange={(e) => setDob(e.target.value)} />
+              <input type="date" min="1900-01-01" max="9999-12-31" className="input-control" value={dob} onChange={(e) => setDob(e.target.value)} />
             </div>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Anniversary Date</label>
-              <input type="date" className="input-control" value={anniversaryDate} onChange={(e) => setAnniversaryDate(e.target.value)} />
+              <input type="date" min="1900-01-01" max="9999-12-31" className="input-control" value={anniversaryDate} onChange={(e) => setAnniversaryDate(e.target.value)} />
             </div>
           </div>
 

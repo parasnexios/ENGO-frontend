@@ -268,6 +268,7 @@ export const App: React.FC = () => {
       {showAddDonorModal && (
         <AddDonorModal
           categories={categories}
+          donors={donors}
           onClose={() => setShowAddDonorModal(false)}
           onSave={handleCreateDonor}
         />

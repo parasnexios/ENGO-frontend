@@ -1,28 +1,35 @@
 import React, { useState } from 'react'
 import { Donor, DonorCategory } from '../types'
 import { X } from 'lucide-react'
+import { getCityOptions, toTitleCaseInput } from '../utils/donorHelpers'
 
 interface AddDonorModalProps {
   categories: DonorCategory[]
+  donors?: Donor[]
   onClose: () => void
   onSave: (donor: Partial<Donor>) => Promise<void>
 }
 
-export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClose, onSave }) => {
+export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, donors = [], onClose, onSave }) => {
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
+  const [mobile2, setMobile2] = useState('')
+  const [companyName, setCompanyName] = useState('')
   const [email, setEmail] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [profession, setProfession] = useState('')
   const [address, setAddress] = useState('')
   const [area, setArea] = useState('')
   const [city, setCity] = useState('')
+  const [customCityMode, setCustomCityMode] = useState(false)
   const [pincode, setPincode] = useState('')
   const [dob, setDob] = useState('')
   const [anniversaryDate, setAnniversaryDate] = useState('')
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const cityOptions = getCityOptions(donors)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -32,8 +39,10 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
     setSaving(true)
     try {
       await onSave({
-        name: name.trim(),
+        name: toTitleCaseInput(name.trim()),
         mobile: mobile.trim(),
+        mobile_2: mobile2.trim() || undefined,
+        company_name: companyName.trim() || undefined,
         email: email.trim() || undefined,
         category_id: categoryId ? Number(categoryId) : undefined,
         profession: profession.trim() || undefined,
@@ -88,9 +97,23 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
                 placeholder="e.g. Dr. Rajesh Patel"
                 className="input-control"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setName(toTitleCaseInput(e.target.value))}
               />
             </div>
+            <div>
+              <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Company Name</label>
+              <input
+                type="text"
+                placeholder="e.g. Jamnagar Manufacturers"
+                className="input-control"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Row 1b: Primary Mobile & Extra Mobile */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Mobile Number *</label>
               <input
@@ -100,6 +123,16 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
                 className="input-control"
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
+              />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Extra Mobile Number</label>
+              <input
+                type="text"
+                placeholder="e.g. 98250 98765"
+                className="input-control"
+                value={mobile2}
+                onChange={(e) => setMobile2(e.target.value)}
               />
             </div>
           </div>
@@ -167,13 +200,48 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
             </div>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>City</label>
-              <input
-                type="text"
-                placeholder="e.g. Ahmedabad"
-                className="input-control"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-              />
+              {!customCityMode ? (
+                <select
+                  className="input-control"
+                  value={city}
+                  onChange={(e) => {
+                    if (e.target.value === '__OTHER__') {
+                      setCustomCityMode(true)
+                      setCity('')
+                    } else {
+                      setCity(e.target.value)
+                    }
+                  }}
+                >
+                  <option value="">Select City</option>
+                  {cityOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                  <option value="__OTHER__">+ Other City...</option>
+                </select>
+              ) : (
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <input
+                    type="text"
+                    placeholder="Enter city name"
+                    className="input-control"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      setCustomCityMode(false)
+                      setCity('')
+                    }}
+                  >
+                    List
+                  </button>
+                </div>
+              )}
             </div>
             <div>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Pincode</label>
@@ -193,6 +261,8 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Date of Birth (DOB)</label>
               <input
                 type="date"
+                min="1900-01-01"
+                max="9999-12-31"
                 className="input-control"
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
@@ -202,6 +272,8 @@ export const AddDonorModal: React.FC<AddDonorModalProps> = ({ categories, onClos
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Anniversary Date</label>
               <input
                 type="date"
+                min="1900-01-01"
+                max="9999-12-31"
                 className="input-control"
                 value={anniversaryDate}
                 onChange={(e) => setAnniversaryDate(e.target.value)}

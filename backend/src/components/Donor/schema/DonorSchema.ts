@@ -7,6 +7,8 @@ class DonorSchema extends Model {
   declare uuid: string
   declare name: string
   declare mobile: string
+  declare mobile_2: string | null
+  declare company_name: string | null
   declare email: string | null
   declare address: string | null
   declare city: string | null
@@ -39,6 +41,14 @@ DonorSchema.init(
     mobile: {
       type: DataTypes.STRING,
       allowNull: false
+    },
+    mobile_2: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    company_name: {
+      type: DataTypes.STRING,
+      allowNull: true
     },
     email: {
       type: DataTypes.STRING,

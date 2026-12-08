@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Donor, DonorCategory } from '../types'
 import { Search, Plus, Trash2, Edit2, CheckSquare, Square, Printer, Calendar, Gift } from 'lucide-react'
 import { EditDonorModal } from './EditDonorModal'
+import { getCityOptions } from '../utils/donorHelpers'
 
 interface DonorListViewProps {
   donors: Donor[]
@@ -120,14 +121,19 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
             ))}
           </select>
 
-          {/* City / Area Filter */}
-          <input
-            type="text"
-            placeholder="Filter by Area / City"
+          {/* City Filter */}
+          <select
             className="input-control"
             value={selectedCity}
             onChange={(e) => handleFilterChange('city', e.target.value)}
-          />
+          >
+            <option value="">All Cities</option>
+            {getCityOptions(donors).map((cityName) => (
+              <option key={cityName} value={cityName}>
+                {cityName}
+              </option>
+            ))}
+          </select>
 
           {/* Birthday Filter */}
           <select
@@ -201,8 +207,18 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
                           {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
                         </button>
                       </td>
-                      <td style={{ fontWeight: 600 }}>{donor.name}</td>
-                      <td>{donor.mobile}</td>
+                      <td style={{ fontWeight: 600 }}>
+                        <div>{donor.name}</div>
+                        {donor.company_name && (
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 400 }}>{donor.company_name}</div>
+                        )}
+                      </td>
+                      <td>
+                        <div>{donor.mobile}</div>
+                        {donor.mobile_2 && (
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{donor.mobile_2}</div>
+                        )}
+                      </td>
                       <td>
                         <span className="badge badge-primary">{donor.category?.name || donor.profession || 'Donor'}</span>
                       </td>
@@ -274,6 +290,7 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
         <EditDonorModal
           donor={editingDonor}
           categories={categories}
+          donors={donors}
           onClose={() => setEditingDonor(null)}
           onSave={async (id, data) => {
             await onEditDonor(id, data)

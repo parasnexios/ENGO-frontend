@@ -2,6 +2,44 @@ import { Op, Sequelize } from 'sequelize'
 import { donorModel } from '../model'
 
 class DonorHelper {
+  normalizeName(name: string): string {
+    return name.trim().replace(/\s+/g, ' ').toLowerCase()
+  }
+
+  toTitleCase(name: string): string {
+    return name
+      .trim()
+      .replace(/\s+/g, ' ')
+      .split(' ')
+      .map((word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : ''))
+      .join(' ')
+  }
+
+  async findDuplicateByName(name: string, excludeDonorId?: number): Promise<any> {
+    const normalized = this.normalizeName(name)
+    if (!normalized) return null
+
+    const condition: any = { is_active: true }
+    if (excludeDonorId !== undefined && !isNaN(excludeDonorId)) {
+      condition.donor_id = { [Op.ne]: excludeDonorId }
+    }
+
+    condition[Op.and] = [
+      Sequelize.where(
+        Sequelize.fn('REGEXP_REPLACE', Sequelize.fn('LOWER', Sequelize.fn('TRIM', Sequelize.col('name'))), '\\s+', ' ', 'g'),
+        normalized
+      )
+    ]
+
+    return await donorModel.findOne({
+      condition,
+      other: {
+        attributes: ['donor_id', 'name', 'mobile'],
+        include: []
+      }
+    })
+  }
+
   normalizeMobile(mobile: string): string {
     const digits = mobile.replace(/\D/g, '')
     if (digits.length === 12 && digits.startsWith('91')) {
@@ -28,12 +66,16 @@ class DonorHelper {
       )
       condition[Op.or] = [
         { mobile: trimmedMobile },
+        { mobile_2: trimmedMobile },
         Sequelize.where(Sequelize.fn('REGEXP_REPLACE', Sequelize.col('mobile'), '[^0-9]', '', 'g'), {
+          [Op.in]: digitVariants
+        }),
+        Sequelize.where(Sequelize.fn('REGEXP_REPLACE', Sequelize.fn('COALESCE', Sequelize.col('mobile_2'), ''), '[^0-9]', '', 'g'), {
           [Op.in]: digitVariants
         })
       ]
     } else {
-      condition.mobile = trimmedMobile
+      condition[Op.or] = [{ mobile: trimmedMobile }, { mobile_2: trimmedMobile }]
     }
 
     return await donorModel.findOne({
@@ -48,10 +90,16 @@ class DonorHelper {
   buildFilterCondition(query: any) {
     const condition: any = { is_active: true }
 
-    // 1. Search by name or mobile number
+    // 1. Search by name, mobile number, company name or email
     if (query.search) {
       const search = String(query.search).trim()
-      condition[Op.or] = [{ name: { [Op.iLike]: `%${search}%` } }, { mobile: { [Op.iLike]: `%${search}%` } }, { email: { [Op.iLike]: `%${search}%` } }]
+      condition[Op.or] = [
+        { name: { [Op.iLike]: `%${search}%` } },
+        { mobile: { [Op.iLike]: `%${search}%` } },
+        { mobile_2: { [Op.iLike]: `%${search}%` } },
+        { company_name: { [Op.iLike]: `%${search}%` } },
+        { email: { [Op.iLike]: `%${search}%` } }
+      ]
     }
 
     // 2. Filter by category

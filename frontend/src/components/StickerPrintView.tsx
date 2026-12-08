@@ -88,22 +88,18 @@ export const StickerPrintView: React.FC<StickerPrintViewProps> = ({ selectedDono
               }}
             >
               {/* Sticker Content */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  ENGO DONOR LABEL
-                </span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                  {donor.name}
+                </h4>
                 <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>#{donor.donor_id}</span>
               </div>
 
-              <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                {donor.name}
-              </h4>
-
-              {donor.profession || donor.category ? (
-                <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#34d399' }}>
-                  {donor.profession || donor.category?.name}
+              {donor.company_name && (
+                <p style={{ fontSize: '0.82rem', fontWeight: 600, color: '#cbd5e1' }}>
+                  {donor.company_name}
                 </p>
-              ) : null}
+              )}
 
               <p style={{ fontSize: '0.8rem', color: 'var(--text-main)', marginTop: '4px', lineHeight: 1.4 }}>
                 {donor.address ? `${donor.address}, ` : ''}
@@ -113,8 +109,10 @@ export const StickerPrintView: React.FC<StickerPrintViewProps> = ({ selectedDono
               </p>
 
               <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <span>📱 {donor.mobile}</span>
-                {donor.dob && <span>DOB: {donor.dob}</span>}
+                <span>
+                  📱 {donor.mobile}
+                  {donor.mobile_2 ? ` / ${donor.mobile_2}` : ''}
+                </span>
               </div>
             </div>
           ))}

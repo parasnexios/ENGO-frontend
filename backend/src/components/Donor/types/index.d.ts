@@ -5,6 +5,8 @@ export interface IDonorType {
   uuid?: string
   name: string
   mobile: string
+  mobile_2?: string
+  company_name?: string
   email?: string
   address?: string
   city?: string

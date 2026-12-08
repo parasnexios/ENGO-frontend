@@ -55,20 +55,42 @@ class DonorController {
 
   async createDonor(req: CustomRequest, res: CustomResponse) {
     try {
-      const { name, mobile, email, address, city, area, pincode, dob, anniversary_date, category_id, profession, notes } = req.body
+      const { name, mobile, mobile_2, company_name, email, address, city, area, pincode, dob, anniversary_date, category_id, profession, notes } = req.body
 
-      const duplicate = await donorHelper.findDuplicateByMobile(mobile)
-      if (duplicate) {
+      const duplicateName = await donorHelper.findDuplicateByName(name)
+      if (duplicateName) {
         return createResponse(
           res,
           STATUS_CODES.CONFLICT,
-          `Donor with mobile number "${mobile.trim()}" already exists (${duplicate.name}).`
+          `Donor with name "${duplicateName.name}" already exists (Mobile: ${duplicateName.mobile}).`
         )
       }
 
+      const duplicateMobile = await donorHelper.findDuplicateByMobile(mobile)
+      if (duplicateMobile) {
+        return createResponse(
+          res,
+          STATUS_CODES.CONFLICT,
+          `Donor with mobile number "${mobile.trim()}" already exists (${duplicateMobile.name}).`
+        )
+      }
+
+      if (mobile_2 && String(mobile_2).trim()) {
+        const duplicateMobile2 = await donorHelper.findDuplicateByMobile(String(mobile_2))
+        if (duplicateMobile2) {
+          return createResponse(
+            res,
+            STATUS_CODES.CONFLICT,
+            `Donor with extra mobile number "${String(mobile_2).trim()}" already exists (${duplicateMobile2.name}).`
+          )
+        }
+      }
+
       const donor = await donorModel.addOne({
-        name: name.trim(),
+        name: donorHelper.toTitleCase(name),
         mobile: mobile.trim(),
+        mobile_2: mobile_2 ? String(mobile_2).trim() : null,
+        company_name: company_name ? String(company_name).trim() : null,
         email: email ? email.trim() : null,
         address: address ? address.trim() : null,
         city: city ? city.trim() : null,
@@ -97,7 +119,18 @@ class DonorController {
         return createResponse(res, STATUS_CODES.NOT_FOUND, 'Donor not found.')
       }
 
-      const { name, mobile, email, address, city, area, pincode, dob, anniversary_date, category_id, profession, notes, is_active } = req.body
+      const { name, mobile, mobile_2, company_name, email, address, city, area, pincode, dob, anniversary_date, category_id, profession, notes, is_active } = req.body
+
+      if (name) {
+        const duplicateName = await donorHelper.findDuplicateByName(name, Number(id))
+        if (duplicateName) {
+          return createResponse(
+            res,
+            STATUS_CODES.CONFLICT,
+            `Another donor with name "${duplicateName.name}" already exists (Mobile: ${duplicateName.mobile}).`
+          )
+        }
+      }
 
       if (mobile) {
         const duplicate = await donorHelper.findDuplicateByMobile(mobile, Number(id))
@@ -110,10 +143,23 @@ class DonorController {
         }
       }
 
+      if (mobile_2 && String(mobile_2).trim()) {
+        const duplicate2 = await donorHelper.findDuplicateByMobile(String(mobile_2), Number(id))
+        if (duplicate2) {
+          return createResponse(
+            res,
+            STATUS_CODES.CONFLICT,
+            `Another donor with extra mobile number "${String(mobile_2).trim()}" already exists (${duplicate2.name}).`
+          )
+        }
+      }
+
       await donorModel.update(
         {
-          ...(name && { name: name.trim() }),
+          ...(name && { name: donorHelper.toTitleCase(name) }),
           ...(mobile && { mobile: mobile.trim() }),
+          ...(mobile_2 !== undefined && { mobile_2: mobile_2 ? String(mobile_2).trim() : null }),
+          ...(company_name !== undefined && { company_name: company_name ? String(company_name).trim() : null }),
           ...(email !== undefined && { email: email ? email.trim() : null }),
           ...(address !== undefined && { address: address ? address.trim() : null }),
           ...(city !== undefined && { city: city ? city.trim() : null }),
