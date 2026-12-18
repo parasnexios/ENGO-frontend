@@ -7,9 +7,15 @@ interface DashboardViewProps {
   setActiveTab: (tab: ActiveTab) => void
   onOpenAddDonor: () => void
   onOpenAddEvent: () => void
+  isAdmin?: boolean
 }
 
-export const DashboardView: React.FC<DashboardViewProps> = ({ metrics, setActiveTab, onOpenAddDonor, onOpenAddEvent }) => {
+export const DashboardView: React.FC<DashboardViewProps> = ({
+  metrics,
+  setActiveTab,
+  onOpenAddDonor,
+  isAdmin = true
+}) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Hero Welcome Banner */}
@@ -25,9 +31,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ metrics, setActive
           <button className="btn btn-primary" onClick={onOpenAddDonor}>
             <Plus size={18} /> Add New Donor
           </button>
-          <button className="btn btn-secondary" onClick={() => setActiveTab('stickers')}>
-            <Printer size={18} /> Print Stickers
-          </button>
+          {isAdmin && (
+            <button className="btn btn-secondary" onClick={() => setActiveTab('stickers')}>
+              <Printer size={18} /> Print Stickers
+            </button>
+          )}
         </div>
       </div>
 
@@ -48,7 +56,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ metrics, setActive
         </div>
 
         {/* Today Birthdays */}
-        <div className="glass-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setActiveTab('greetings')}>
+        <div className="glass-card" style={{ padding: '20px', cursor: isAdmin ? 'pointer' : 'default' }} onClick={() => isAdmin && setActiveTab('greetings')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: 600 }}>Today's Birthdays</span>
             <div style={{ padding: '10px', borderRadius: '10px', background: 'rgba(236, 72, 153, 0.2)', color: '#f472b6' }}>
@@ -62,7 +70,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ metrics, setActive
         </div>
 
         {/* Today Anniversaries */}
-        <div className="glass-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setActiveTab('greetings')}>
+        <div className="glass-card" style={{ padding: '20px', cursor: isAdmin ? 'pointer' : 'default' }} onClick={() => isAdmin && setActiveTab('greetings')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: 600 }}>Today's Anniversaries</span>
             <div style={{ padding: '10px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.2)', color: '#fbbf24' }}>
@@ -76,7 +84,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ metrics, setActive
         </div>
 
         {/* Active Events */}
-        <div className="glass-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setActiveTab('events')}>
+        <div className="glass-card" style={{ padding: '20px', cursor: isAdmin ? 'pointer' : 'default' }} onClick={() => isAdmin && setActiveTab('events')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: 600 }}>Active Events / Camps</span>
             <div style={{ padding: '10px', borderRadius: '10px', background: 'rgba(14, 165, 233, 0.2)', color: '#38bdf8' }}>
@@ -145,9 +153,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ metrics, setActive
               <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Upcoming Events / Camps</h3>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Scheduled NGO drives</p>
             </div>
-            <button className="btn btn-secondary btn-sm" onClick={() => setActiveTab('events')}>
-              Manage Events <ArrowRight size={14} />
-            </button>
+            {isAdmin && (
+              <button className="btn btn-secondary btn-sm" onClick={() => setActiveTab('events')}>
+                Manage Events <ArrowRight size={14} />
+              </button>
+            )}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

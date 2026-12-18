@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from 'express'
 import { createValidationResponse } from '../../../utils/helper'
 import { isEmail, isEmpty, isString } from '../../../utils/validator'
 
-const ROLES = ['ADMIN', 'CUSTOMER_CARE', 'SERVICE_ENGINEER', 'SPARE_PARTS']
+const ROLES = ['ADMIN', 'STAFF', 'VOLUNTEER']
 
 class UserValidation {
   /**

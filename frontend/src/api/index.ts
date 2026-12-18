@@ -161,6 +161,44 @@ export const apiService = {
     return payload?.data ?? payload
   },
 
+  updateCategory: async (
+    id: number,
+    categoryData: Partial<DonorCategory>,
+    onUnauthorized?: () => void
+  ): Promise<DonorCategory> => {
+    const payload = await apiFetch(
+      `/donor-category/${id}`,
+      { method: 'PUT', body: JSON.stringify(categoryData) },
+      onUnauthorized
+    )
+    return payload?.data ?? payload
+  },
+
+  // Users (Admin only)
+  getUsers: async (onUnauthorized?: () => void): Promise<User[]> => {
+    const payload = await apiFetch('/user?show_all=true', {}, onUnauthorized)
+    return payload?.data ?? payload ?? []
+  },
+
+  createUser: async (
+    userData: { name: string; email: string; password: string; role: string; is_active?: boolean },
+    onUnauthorized?: () => void
+  ): Promise<void> => {
+    await apiFetch('/user', { method: 'POST', body: JSON.stringify(userData) }, onUnauthorized)
+  },
+
+  updateUser: async (
+    userId: number,
+    userData: Partial<{ name: string; email: string; password: string; role: string; is_active: boolean }>,
+    onUnauthorized?: () => void
+  ): Promise<void> => {
+    await apiFetch(`/user?user_id=${userId}`, { method: 'PUT', body: JSON.stringify(userData) }, onUnauthorized)
+  },
+
+  deleteUser: async (userId: number, onUnauthorized?: () => void): Promise<void> => {
+    await apiFetch(`/user?user_id=${userId}`, { method: 'DELETE' }, onUnauthorized)
+  },
+
   // Greetings
   getTodaysGreetings: async (
     onUnauthorized?: () => void

@@ -10,6 +10,7 @@ import { GreetingView } from './components/GreetingView'
 import { EventView } from './components/EventView'
 import { StickerPrintView } from './components/StickerPrintView'
 import { WhatsAppView } from './components/WhatsAppView'
+import { UsersView } from './components/UsersView'
 import { AddDonorModal } from './components/AddDonorModal'
 
 export const App: React.FC = () => {
@@ -136,6 +137,11 @@ export const App: React.FC = () => {
     }
   }
 
+  const handleUpdateCategory = async (id: number, catData: Partial<DonorCategory>) => {
+    await apiService.updateCategory(id, catData, handleUnauthorized)
+    loadAllData()
+  }
+
   const handleCreateEvent = async (evData: Partial<NGOEvent>) => {
     try {
       await apiService.createEvent(evData, handleUnauthorized)
@@ -145,6 +151,7 @@ export const App: React.FC = () => {
     }
   }
 
+  const isAdmin = currentUser?.role?.toUpperCase() === 'ADMIN'
   const selectedDonorsList = donors.filter((d) => selectedDonorIds.includes(d.donor_id))
 
   // ─── Render ───────────────────────────────────────────────────────────────
@@ -215,6 +222,7 @@ export const App: React.FC = () => {
                 setActiveTab={setActiveTab}
                 onOpenAddDonor={() => setShowAddDonorModal(true)}
                 onOpenAddEvent={() => setActiveTab('events')}
+                isAdmin={isAdmin}
               />
             )}
 
@@ -231,14 +239,20 @@ export const App: React.FC = () => {
                 onNavigateToStickers={() => setActiveTab('stickers')}
                 onNavigateToEvents={() => setActiveTab('events')}
                 onNavigateToGreetings={() => setActiveTab('greetings')}
+                isAdmin={isAdmin}
               />
             )}
 
             {activeTab === 'categories' && (
-              <DonorCategoryView categories={categories} onAddCategory={handleCreateCategory} />
+              <DonorCategoryView
+                categories={categories}
+                onAddCategory={handleCreateCategory}
+                onUpdateCategory={handleUpdateCategory}
+                isAdmin={isAdmin}
+              />
             )}
 
-            {activeTab === 'greetings' && (
+            {isAdmin && activeTab === 'greetings' && (
               <GreetingView
                 birthdays={todaysBirthdays}
                 anniversaries={todaysAnniversaries}
@@ -246,7 +260,7 @@ export const App: React.FC = () => {
               />
             )}
 
-            {activeTab === 'events' && (
+            {isAdmin && activeTab === 'events' && (
               <EventView
                 events={events}
                 donors={donors}
@@ -256,11 +270,15 @@ export const App: React.FC = () => {
               />
             )}
 
-            {activeTab === 'stickers' && (
+            {isAdmin && activeTab === 'stickers' && (
               <StickerPrintView selectedDonors={selectedDonorsList} allDonors={donors} />
             )}
 
-            {activeTab === 'whatsapp' && <WhatsAppView onUnauthorized={handleUnauthorized} />}
+            {isAdmin && activeTab === 'whatsapp' && <WhatsAppView onUnauthorized={handleUnauthorized} />}
+
+            {isAdmin && activeTab === 'users' && (
+              <UsersView currentUser={currentUser} onUnauthorized={handleUnauthorized} />
+            )}
           </>
         ) : null}
       </main>

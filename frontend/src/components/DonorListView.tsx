@@ -16,6 +16,7 @@ interface DonorListViewProps {
   onNavigateToStickers: () => void
   onNavigateToEvents: () => void
   onNavigateToGreetings: () => void
+  isAdmin?: boolean
 }
 
 export const DonorListView: React.FC<DonorListViewProps> = ({
@@ -29,7 +30,8 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
   onEditDonor,
   onNavigateToStickers,
   onNavigateToEvents,
-  onNavigateToGreetings
+  onNavigateToGreetings,
+  isAdmin = true
 }) => {
   const [editingDonor, setEditingDonor] = useState<Donor | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
@@ -163,16 +165,18 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
       <div className="glass-card" style={{ padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <button className="btn btn-secondary btn-sm" onClick={toggleSelectAll}>
-              {selectedDonorIds.length === donors.length && donors.length > 0 ? <CheckSquare size={16} /> : <Square size={16} />}
-              Select All ({donors.length})
-            </button>
+            {isAdmin && (
+              <button className="btn btn-secondary btn-sm" onClick={toggleSelectAll}>
+                {selectedDonorIds.length === donors.length && donors.length > 0 ? <CheckSquare size={16} /> : <Square size={16} />}
+                Select All ({donors.length})
+              </button>
+            )}
             <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               Showing {donors.length} donor records
             </span>
           </div>
 
-          {selectedDonorIds.length > 0 && (
+          {isAdmin && selectedDonorIds.length > 0 && (
             <div style={{ display: 'flex', gap: '8px' }}>
               <span className="badge badge-primary">{selectedDonorIds.length} Donors Selected</span>
             </div>
@@ -183,14 +187,14 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
           <table className="custom-table">
             <thead>
               <tr>
-                <th style={{ width: '40px' }}>Select</th>
+                {isAdmin && <th style={{ width: '40px' }}>Select</th>}
                 <th>Donor Name</th>
                 <th>Mobile Number</th>
                 <th>Business / Category</th>
                 <th>City / Area</th>
                 <th>Date of Birth</th>
                 <th>Anniversary</th>
-                <th style={{ textAlign: 'right' }}>Actions</th>
+                {isAdmin && <th style={{ textAlign: 'right' }}>Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -199,14 +203,16 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
                   const isSelected = selectedDonorIds.includes(donor.donor_id)
                   return (
                     <tr key={donor.donor_id} style={{ background: isSelected ? 'rgba(99, 102, 241, 0.08)' : 'transparent' }}>
-                      <td>
-                        <button
-                          style={{ background: 'none', border: 'none', color: isSelected ? '#818cf8' : 'var(--text-muted)', cursor: 'pointer' }}
-                          onClick={() => toggleSelectOne(donor.donor_id)}
-                        >
-                          {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
-                        </button>
-                      </td>
+                      {isAdmin && (
+                        <td>
+                          <button
+                            style={{ background: 'none', border: 'none', color: isSelected ? '#818cf8' : 'var(--text-muted)', cursor: 'pointer' }}
+                            onClick={() => toggleSelectOne(donor.donor_id)}
+                          >
+                            {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
+                          </button>
+                        </td>
+                      )}
                       <td style={{ fontWeight: 600 }}>
                         <div>{donor.name}</div>
                         {donor.company_name && (
@@ -227,25 +233,27 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
                       </td>
                       <td>{donor.dob || '-'}</td>
                       <td>{donor.anniversary_date || '-'}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-                          <button
-                            className="btn btn-secondary btn-sm"
-                            title="Edit donor"
-                            onClick={() => setEditingDonor(donor)}
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                          <button
-                            className="btn btn-secondary btn-sm"
-                            style={{ color: '#ef4444' }}
-                            title="Delete donor"
-                            onClick={() => onDeleteDonor(donor.donor_id)}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
+                      {isAdmin && (
+                        <td style={{ textAlign: 'right' }}>
+                          <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                            <button
+                              className="btn btn-secondary btn-sm"
+                              title="Edit donor"
+                              onClick={() => setEditingDonor(donor)}
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
+                              className="btn btn-secondary btn-sm"
+                              style={{ color: '#ef4444' }}
+                              title="Delete donor"
+                              onClick={() => onDeleteDonor(donor.donor_id)}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   )
                 })
@@ -262,7 +270,7 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
       </div>
 
       {/* Sticky Selection Action Bar for Selected Donors */}
-      {selectedDonorIds.length > 0 && (
+      {isAdmin && selectedDonorIds.length > 0 && (
         <div className="sticky-selection-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <CheckSquare size={20} color="#818cf8" />

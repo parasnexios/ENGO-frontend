@@ -13,7 +13,8 @@ import {
   Menu,
   X,
   Plus,
-  QrCode
+  QrCode,
+  ShieldCheck
 } from 'lucide-react'
 
 interface NavbarProps {
@@ -46,14 +47,21 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMobileOpen(false)
   }
 
+  const isAdmin = currentUser?.role?.toUpperCase() === 'ADMIN'
+
   const navItems: { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
     { id: 'donors', label: 'Donors Directory', icon: <Users size={18} /> },
     { id: 'categories', label: 'Categories', icon: <Tags size={18} /> },
-    { id: 'greetings', label: 'Greetings', icon: <Gift size={18} /> },
-    { id: 'events', label: 'Events & Camps', icon: <Calendar size={18} /> },
-    { id: 'stickers', label: 'Stickers & Labels', icon: <Printer size={18} /> },
-    { id: 'whatsapp', label: 'WhatsApp Web', icon: <QrCode size={18} /> }
+    ...(isAdmin
+      ? [
+          { id: 'greetings' as ActiveTab, label: 'Greetings', icon: <Gift size={18} /> },
+          { id: 'events' as ActiveTab, label: 'Events & Camps', icon: <Calendar size={18} /> },
+          { id: 'stickers' as ActiveTab, label: 'Stickers & Labels', icon: <Printer size={18} /> },
+          { id: 'whatsapp' as ActiveTab, label: 'WhatsApp Web', icon: <QrCode size={18} /> },
+          { id: 'users' as ActiveTab, label: 'Data Entry Users', icon: <ShieldCheck size={18} /> }
+        ]
+      : [])
   ]
 
   return (
@@ -149,16 +157,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Plus size={16} /> Add Donor
             </button>
-            <button
-              className="btn btn-secondary"
-              style={{ width: '100%', justifyContent: 'center', fontSize: '0.85rem', padding: '8px 14px' }}
-              onClick={() => {
-                setMobileOpen(false)
-                onOpenAddEvent()
-              }}
-            >
-              <Plus size={16} /> Event / Camp
-            </button>
+            {isAdmin && (
+              <button
+                className="btn btn-secondary"
+                style={{ width: '100%', justifyContent: 'center', fontSize: '0.85rem', padding: '8px 14px' }}
+                onClick={() => {
+                  setMobileOpen(false)
+                  onOpenAddEvent()
+                }}
+              >
+                <Plus size={16} /> Event / Camp
+              </button>
+            )}
           </div>
 
           <div style={{ height: '1px', background: 'var(--border-color)' }} />

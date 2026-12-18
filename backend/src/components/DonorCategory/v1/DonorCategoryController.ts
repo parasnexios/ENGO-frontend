@@ -1,4 +1,5 @@
 import STATUS_CODES from 'http-status-codes'
+import { Op } from 'sequelize'
 import { CustomRequest, CustomResponse } from '../../../environment'
 import { createResponse } from '../../../utils/helper'
 import { logger } from '../../../utils/logger'
@@ -55,6 +56,18 @@ class DonorCategoryController {
       const existing = await donorCategoryModel.findOne({ condition: { category_id: id } })
       if (!existing) {
         return createResponse(res, STATUS_CODES.NOT_FOUND, 'Donor category not found.')
+      }
+
+      if (name && name.trim()) {
+        const duplicate = await donorCategoryModel.findOne({
+          condition: {
+            category_id: { [Op.ne]: Number(id) },
+            name: { [Op.iLike]: name.trim() }
+          }
+        })
+        if (duplicate) {
+          return createResponse(res, STATUS_CODES.CONFLICT, 'Category name already exists.')
+        }
       }
 
       await donorCategoryModel.update(

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Donor } from '../types'
-import { Printer, LayoutGrid, CheckCircle, Sliders } from 'lucide-react'
+import { Printer, Sliders, FileSpreadsheet } from 'lucide-react'
+import * as XLSX from 'xlsx'
 
 interface StickerPrintViewProps {
   selectedDonors: Donor[]
@@ -22,6 +23,33 @@ export const StickerPrintView: React.FC<StickerPrintViewProps> = ({ selectedDono
 
   const handlePrint = () => {
     window.print()
+  }
+
+  const handleDownloadExcel = () => {
+    const rows = targetDonors.map((d, idx) => ({
+      'Sr No': idx + 1,
+      'Donor ID': d.donor_id,
+      'Donor Name': d.name,
+      'Company Name': d.company_name || '',
+      'Mobile Number': d.mobile,
+      'Extra Mobile': d.mobile_2 || '',
+      Category: d.category?.name || '',
+      Profession: d.profession || '',
+      Address: d.address || '',
+      Area: d.area || '',
+      City: d.city || '',
+      Pincode: d.pincode || '',
+      Email: d.email || '',
+      DOB: d.dob || '',
+      Anniversary: d.anniversary_date || '',
+      Notes: d.notes || ''
+    }))
+
+    const worksheet = XLSX.utils.json_to_sheet(rows)
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Donor Labels')
+    const dateStr = new Date().toISOString().split('T')[0]
+    XLSX.writeFile(workbook, `engo-donor-labels-${dateStr}.xlsx`)
   }
 
   return (
@@ -54,8 +82,12 @@ export const StickerPrintView: React.FC<StickerPrintViewProps> = ({ selectedDono
             </select>
           </div>
 
-          <button className="btn btn-primary" onClick={handlePrint}>
-            <Printer size={18} /> Print {targetDonors.length} Stickers
+          <button className="btn btn-success" onClick={handleDownloadExcel} disabled={targetDonors.length === 0}>
+            <FileSpreadsheet size={18} /> Download Excel
+          </button>
+
+          <button className="btn btn-primary" onClick={handlePrint} disabled={targetDonors.length === 0}>
+            <Printer size={18} /> Print / PDF ({targetDonors.length})
           </button>
         </div>
       </div>

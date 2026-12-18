@@ -1,16 +1,29 @@
 import React, { useState } from 'react'
 import { DonorCategory } from '../types'
-import { Tags, Plus, Briefcase, Stethoscope, Building2, UserCheck, FolderHeart } from 'lucide-react'
+import { Plus, Briefcase, Stethoscope, Building2, UserCheck, FolderHeart, Edit2 } from 'lucide-react'
 
 interface DonorCategoryViewProps {
   categories: DonorCategory[]
-  onAddCategory: (cat: Partial<DonorCategory>) => void
+  onAddCategory: (cat: Partial<DonorCategory>) => Promise<void> | void
+  onUpdateCategory: (id: number, cat: Partial<DonorCategory>) => Promise<void>
+  isAdmin?: boolean
 }
 
-export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({ categories, onAddCategory }) => {
+export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({
+  categories,
+  onAddCategory,
+  onUpdateCategory,
+  isAdmin = true
+}) => {
   const [showAddModal, setShowAddModal] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+
+  const [editingCategory, setEditingCategory] = useState<DonorCategory | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editDescription, setEditDescription] = useState('')
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState<string | null>(null)
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault()
@@ -19,6 +32,31 @@ export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({ categories
     setName('')
     setDescription('')
     setShowAddModal(false)
+  }
+
+  const openEditModal = (cat: DonorCategory) => {
+    setEditingCategory(cat)
+    setEditName(cat.name || '')
+    setEditDescription(cat.description || '')
+    setEditError(null)
+  }
+
+  const handleUpdate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingCategory || savingEdit || !editName.trim()) return
+    setEditError(null)
+    setSavingEdit(true)
+    try {
+      await onUpdateCategory(editingCategory.category_id, {
+        name: editName.trim(),
+        description: editDescription.trim()
+      })
+      setEditingCategory(null)
+    } catch (err: any) {
+      setEditError(err?.message || 'Failed to update category.')
+    } finally {
+      setSavingEdit(false)
+    }
   }
 
   const getCategoryIcon = (categoryName: string) => {
@@ -53,9 +91,22 @@ export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({ categories
               {getCategoryIcon(cat.name)}
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '8px' }}>
                 <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>{cat.name}</h3>
-                <span className="badge badge-primary">Active</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span className="badge badge-primary">Active</span>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      title="Edit category"
+                      onClick={() => openEditModal(cat)}
+                      style={{ padding: '4px 8px' }}
+                    >
+                      <Edit2 size={14} />
+                    </button>
+                  )}
+                </div>
               </div>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                 {cat.description || 'Custom profession category for donors.'}
@@ -100,6 +151,62 @@ export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({ categories
                 </button>
                 <button type="submit" className="btn btn-primary">
                   Save Category
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal for Editing Category */}
+      {editingCategory && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200 }}>
+          <div className="glass-card" style={{ width: '100%', maxWidth: '480px', padding: '28px', background: '#1e293b' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '16px' }}>Edit Donor Category</h3>
+            <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {editError && (
+                <div
+                  style={{
+                    background: 'rgba(239, 68, 68, 0.12)',
+                    border: '1px solid rgba(239, 68, 68, 0.35)',
+                    borderRadius: '8px',
+                    color: '#fca5a5',
+                    padding: '10px 14px',
+                    fontSize: '0.875rem'
+                  }}
+                >
+                  {editError}
+                </div>
+              )}
+
+              <div>
+                <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Category Name *</label>
+                <input
+                  type="text"
+                  required
+                  className="input-control"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Description</label>
+                <textarea
+                  placeholder="Brief description of this category..."
+                  className="input-control"
+                  style={{ height: '80px', resize: 'vertical' }}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setEditingCategory(null)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={savingEdit} style={{ opacity: savingEdit ? 0.7 : 1 }}>
+                  {savingEdit ? 'Saving...' : 'Update Category'}
                 </button>
               </div>
             </form>

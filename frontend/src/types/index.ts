@@ -3,6 +3,8 @@ export interface User {
   name: string
   email: string
   role: string
+  is_active?: boolean
+  created_at?: string
 }
 
 export interface DonorCategory {
@@ -96,4 +98,4 @@ export interface WhatsAppMessageLog {
   created_at: string
 }
 
-export type ActiveTab = 'dashboard' | 'donors' | 'categories' | 'greetings' | 'events' | 'stickers' | 'whatsapp'
+export type ActiveTab = 'dashboard' | 'donors' | 'categories' | 'greetings' | 'events' | 'stickers' | 'whatsapp' | 'users'
