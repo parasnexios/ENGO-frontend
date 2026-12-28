@@ -10,6 +10,6 @@ RUN npm install
 
 ENV NODE_OPTIONS="--max-old-space-size=2048"
 
-RUN npm run build
+RUN npx tsc -p tsconfig.json
 
 CMD ["npm", "start"]
