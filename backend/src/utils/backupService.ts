@@ -91,7 +91,10 @@ export async function generateDatabaseSqlDump(): Promise<string> {
       ORDER BY tablename ASC;
     `)
 
-    const tableNames: string[] = tablesRes.rows.map((r: any) => r.tablename)
+    const tableNames: string[] = tablesRes.rows
+      .map((r: any) => r.tablename)
+      .filter((t: string) => t !== 'SequelizeMeta' && t !== 'app_setting')
+
     let dump = `-- ========================================================\n`
     dump += `-- PostgreSQL Database Backup: engo\n`
     dump += `-- Generated at: ${new Date().toISOString()}\n`
@@ -106,6 +109,11 @@ export async function generateDatabaseSqlDump(): Promise<string> {
     dump += `SET session_replication_role = 'replica';\n\n`
     dump += `BEGIN;\n\n`
 
+    if (tableNames.length > 0) {
+      const truncateTargets = tableNames.map((t) => `"${t}"`).join(', ')
+      dump += `TRUNCATE TABLE ${truncateTargets} RESTART IDENTITY CASCADE;\n\n`
+    }
+
     for (const table of tableNames) {
       dump += `-- Table data: "${table}"\n`
       const rowsRes = await client.query(`SELECT * FROM "${table}";`)
@@ -119,12 +127,29 @@ export async function generateDatabaseSqlDump(): Promise<string> {
 
       for (const row of rowsRes.rows) {
         const values = columns.map((col) => escapeSqlValue(row[col])).join(', ')
-        dump += `INSERT INTO "${table}" (${quotedCols}) VALUES (${values}) ON CONFLICT DO NOTHING;\n`
+        dump += `INSERT INTO "${table}" (${quotedCols}) VALUES (${values});\n`
       }
       dump += `\n`
     }
 
-    dump += `COMMIT;\n\n`
+    // Reset serial sequences to MAX(id) so subsequent inserts never collide
+    const seqRes = await client.query(`
+      SELECT c.relname AS table_name, a.attname AS column_name
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      JOIN pg_attribute a ON a.attrelid = c.oid
+      JOIN pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum
+      WHERE n.nspname = 'public'
+        AND c.relkind = 'r'
+        AND pg_get_expr(d.adbin, d.adrelid) LIKE 'nextval%';
+    `)
+    for (const seq of seqRes.rows) {
+      if (tableNames.includes(seq.table_name)) {
+        dump += `SELECT setval(pg_get_serial_sequence('"${seq.table_name}"', '${seq.column_name}'), COALESCE((SELECT MAX("${seq.column_name}") FROM "${seq.table_name}"), 1), COALESCE((SELECT COUNT(*) > 0 FROM "${seq.table_name}"), false));\n`
+      }
+    }
+
+    dump += `\nCOMMIT;\n\n`
     dump += `SET session_replication_role = 'origin';\n`
     return dump
   } finally {
@@ -253,6 +278,21 @@ export async function restoreDatabaseFromBackup(fileId: string): Promise<{
 
   const client = await pool.connect()
   try {
+    // Ensure legacy dumps (without TRUNCATE) also restore soft-deleted/modified rows cleanly
+    if (!sqlContent.includes('TRUNCATE TABLE')) {
+      const tablesRes = await client.query(`
+        SELECT tablename
+        FROM pg_tables
+        WHERE schemaname = 'public'
+          AND tablename NOT IN ('SequelizeMeta', 'app_setting')
+        ORDER BY tablename ASC;
+      `)
+      const targets = tablesRes.rows.map((r: any) => `"${r.tablename}"`).join(', ')
+      if (targets) {
+        await client.query(`SET session_replication_role = 'replica'; TRUNCATE TABLE ${targets} RESTART IDENTITY CASCADE; SET session_replication_role = 'origin';`)
+      }
+    }
+
     await client.query(sqlContent)
     return {
       success: true,
