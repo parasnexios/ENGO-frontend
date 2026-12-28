@@ -1,4 +1,5 @@
-import { google, drive_v3 } from 'googleapis'
+import { drive as createDriveClient, drive_v3 } from '@googleapis/drive'
+import { OAuth2Client } from 'google-auth-library'
 import { Readable } from 'stream'
 import AppSettingSchema from '../components/Backup/schema/AppSettingSchema'
 
@@ -29,7 +30,7 @@ function getOAuth2Auth(overrideRefreshToken?: string | null) {
   const refreshToken = overrideRefreshToken ?? cachedDbRefreshToken ?? process.env.GOOGLE_REFRESH_TOKEN
 
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && refreshToken) {
-    const oauth2Client = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET)
+    const oauth2Client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET)
     oauth2Client.setCredentials({
       refresh_token: refreshToken
     })
@@ -51,7 +52,7 @@ export async function withDriveRetry<T>(operation: (drive: drive_v3.Drive) => Pr
     throw new Error('Google Drive is not connected. Please login with your Google account first.')
   }
 
-  const drive = google.drive({ version: 'v3', auth: oauthAuth })
+  const drive = createDriveClient({ version: 'v3', auth: oauthAuth })
   try {
     return await operation(drive)
   } catch (err: any) {
@@ -88,7 +89,7 @@ export function buildGoogleDriveAuthUrl(redirectUri: string, state: string): str
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
     throw new Error('GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not configured on the server.')
   }
-  const oauth2Client = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET, redirectUri)
+  const oauth2Client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET, redirectUri)
   return oauth2Client.generateAuthUrl({
     access_type: 'offline',
     prompt: 'consent',
@@ -101,7 +102,7 @@ export async function exchangeGoogleDriveCode(code: string, redirectUri: string)
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
     throw new Error('GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not configured on the server.')
   }
-  const oauth2Client = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET, redirectUri)
+  const oauth2Client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET, redirectUri)
   const { tokens } = await oauth2Client.getToken(code)
   if (!tokens.refresh_token) {
     throw new Error('Google did not return a refresh_token. Try revoking previous app access at https://myaccount.google.com/permissions and authorizing again.')
@@ -111,7 +112,7 @@ export async function exchangeGoogleDriveCode(code: string, redirectUri: string)
   let email: string | undefined
   try {
     oauth2Client.setCredentials(tokens)
-    const drive = google.drive({ version: 'v3', auth: oauth2Client })
+    const drive = createDriveClient({ version: 'v3', auth: oauth2Client })
     const about = await drive.about.get({ fields: 'user(emailAddress)' })
     email = about.data.user?.emailAddress || undefined
   } catch {
@@ -140,7 +141,7 @@ export async function getGoogleDriveAuthStatus(): Promise<{
   if (hasOAuthClient && effectiveRefreshToken) {
     try {
       const oauth2Client = getOAuth2Auth(effectiveRefreshToken)!
-      const drive = google.drive({ version: 'v3', auth: oauth2Client })
+      const drive = createDriveClient({ version: 'v3', auth: oauth2Client })
       const about = await drive.about.get({ fields: 'user(emailAddress)' })
       oauthValid = true
       connectedEmail = about.data.user?.emailAddress || undefined
