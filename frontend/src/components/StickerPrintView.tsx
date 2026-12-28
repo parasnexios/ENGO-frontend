@@ -101,7 +101,7 @@ export const StickerPrintView: React.FC<StickerPrintViewProps> = ({ selectedDono
           className="sticker-grid"
           style={{
             display: 'grid',
-            gridTemplateColumns: `repeat(${getColumnsCount()}, 1fr)`,
+            gridTemplateColumns: `repeat(${getColumnsCount()}, minmax(0, 1fr))`,
             gap: '16px'
           }}
         >
