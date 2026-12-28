@@ -52,7 +52,7 @@ export async function withDriveRetry<T>(operation: (drive: drive_v3.Drive) => Pr
     throw new Error('Google Drive is not connected. Please login with your Google account first.')
   }
 
-  const drive = createDriveClient({ version: 'v3', auth: oauthAuth })
+  const drive = createDriveClient({ version: 'v3', auth: oauthAuth as any })
   try {
     return await operation(drive)
   } catch (err: any) {
@@ -112,7 +112,7 @@ export async function exchangeGoogleDriveCode(code: string, redirectUri: string)
   let email: string | undefined
   try {
     oauth2Client.setCredentials(tokens)
-    const drive = createDriveClient({ version: 'v3', auth: oauth2Client })
+    const drive = createDriveClient({ version: 'v3', auth: oauth2Client as any })
     const about = await drive.about.get({ fields: 'user(emailAddress)' })
     email = about.data.user?.emailAddress || undefined
   } catch {
@@ -141,7 +141,7 @@ export async function getGoogleDriveAuthStatus(): Promise<{
   if (hasOAuthClient && effectiveRefreshToken) {
     try {
       const oauth2Client = getOAuth2Auth(effectiveRefreshToken)!
-      const drive = createDriveClient({ version: 'v3', auth: oauth2Client })
+      const drive = createDriveClient({ version: 'v3', auth: oauth2Client as any })
       const about = await drive.about.get({ fields: 'user(emailAddress)' })
       oauthValid = true
       connectedEmail = about.data.user?.emailAddress || undefined
