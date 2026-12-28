@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Donor, DonorCategory } from '../types'
 import { Search, Plus, Trash2, Edit2, CheckSquare, Square, Printer, Calendar, Gift } from 'lucide-react'
 import { EditDonorModal } from './EditDonorModal'
@@ -6,6 +6,11 @@ import { getCityOptions } from '../utils/donorHelpers'
 
 interface DonorListViewProps {
   donors: Donor[]
+  totalDonors: number
+  hasMore: boolean
+  loadingMore: boolean
+  onLoadMore: () => void
+  onLoadAll: () => void
   categories: DonorCategory[]
   selectedDonorIds: number[]
   setSelectedDonorIds: React.Dispatch<React.SetStateAction<number[]>>
@@ -21,6 +26,11 @@ interface DonorListViewProps {
 
 export const DonorListView: React.FC<DonorListViewProps> = ({
   donors,
+  totalDonors,
+  hasMore,
+  loadingMore,
+  onLoadMore,
+  onLoadAll,
   categories,
   selectedDonorIds,
   setSelectedDonorIds,
@@ -39,6 +49,24 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
   const [selectedCity, setSelectedCity] = useState('')
   const [birthdayFilter, setBirthdayFilter] = useState('')
   const [anniversaryFilter, setAnniversaryFilter] = useState('')
+  const loadMoreRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const el = loadMoreRef.current
+    if (!el || !hasMore) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !loadingMore) {
+          onLoadMore()
+        }
+      },
+      { rootMargin: '200px' }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [hasMore, loadingMore, onLoadMore])
 
   const handleFilterChange = (key: string, value: string) => {
     let newSearch = searchTerm
@@ -172,8 +200,13 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
               </button>
             )}
             <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              Showing {donors.length} donor records
+              Showing {donors.length} of {totalDonors} donor records
             </span>
+            {hasMore && (
+              <button className="btn btn-secondary btn-sm" onClick={onLoadAll} disabled={loadingMore}>
+                {loadingMore ? 'Loading...' : `Load All (${totalDonors})`}
+              </button>
+            )}
           </div>
 
           {isAdmin && selectedDonorIds.length > 0 && (
@@ -266,6 +299,19 @@ export const DonorListView: React.FC<DonorListViewProps> = ({
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Infinite Scroll Sentinel */}
+        <div ref={loadMoreRef} style={{ padding: '18px 0 4px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+          {loadingMore ? (
+            <span>Loading more donors...</span>
+          ) : hasMore ? (
+            <button className="btn btn-secondary btn-sm" onClick={onLoadMore}>
+              Load More Donors ({donors.length} / {totalDonors})
+            </button>
+          ) : donors.length > 0 ? (
+            <span>All {totalDonors} donor records loaded</span>
+          ) : null}
         </div>
       </div>
 

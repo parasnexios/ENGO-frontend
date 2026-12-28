@@ -126,13 +126,18 @@ export const apiService = {
   getDonors: async (
     filters: Record<string, string> = {},
     onUnauthorized?: () => void
-  ): Promise<{ donors: Donor[]; total: number }> => {
+  ): Promise<{ donors: Donor[]; total: number; page: number; totalPages: number }> => {
     const params = new URLSearchParams(
       Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '' && v != null))
     ).toString()
     const payload = await apiFetch(`/donor${params ? `?${params}` : ''}`, {}, onUnauthorized)
     const data = payload?.data ?? payload
-    return { donors: data?.donors ?? data ?? [], total: data?.total ?? 0 }
+    return {
+      donors: data?.donors ?? data ?? [],
+      total: data?.total ?? 0,
+      page: data?.page ?? 1,
+      totalPages: data?.totalPages ?? 1
+    }
   },
 
   createDonor: async (donorData: Partial<Donor>, onUnauthorized?: () => void): Promise<Donor> => {

@@ -23,6 +23,11 @@ export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard')
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null)
   const [donors, setDonors] = useState<Donor[]>([])
+  const [donorTotal, setDonorTotal] = useState(0)
+  const [donorPage, setDonorPage] = useState(1)
+  const [donorTotalPages, setDonorTotalPages] = useState(1)
+  const [donorFilters, setDonorFilters] = useState<Record<string, string>>({})
+  const [loadingMoreDonors, setLoadingMoreDonors] = useState(false)
   const [categories, setCategories] = useState<DonorCategory[]>([])
   const [events, setEvents] = useState<NGOEvent[]>([])
   const [todaysBirthdays, setTodaysBirthdays] = useState<GreetingItem[]>([])
@@ -46,13 +51,16 @@ export const App: React.FC = () => {
       try {
         const [m, d, c, ev, g] = await Promise.all([
           apiService.getDashboardMetrics(handleUnauthorized),
-          apiService.getDonors(filters, handleUnauthorized),
+          apiService.getDonors({ ...filters, page: '1', limit: '50' }, handleUnauthorized),
           apiService.getCategories(handleUnauthorized),
           apiService.getEvents(handleUnauthorized),
           apiService.getTodaysGreetings(handleUnauthorized)
         ])
         setMetrics(m)
         setDonors(d.donors)
+        setDonorTotal(d.total)
+        setDonorPage(d.page)
+        setDonorTotalPages(d.totalPages)
         setCategories(c)
         setEvents(ev)
         setTodaysBirthdays(g.birthdays)
@@ -101,10 +109,57 @@ export const App: React.FC = () => {
   // ─── Data Handlers ────────────────────────────────────────────────────────
   const handleSearchDonors = async (filters: Record<string, string>) => {
     try {
-      const res = await apiService.getDonors(filters, handleUnauthorized)
+      setDonorFilters(filters)
+      const res = await apiService.getDonors({ ...filters, page: '1', limit: '50' }, handleUnauthorized)
       setDonors(res.donors)
+      setDonorTotal(res.total)
+      setDonorPage(res.page)
+      setDonorTotalPages(res.totalPages)
     } catch (err: any) {
       alert(err.message)
+    }
+  }
+
+  const handleLoadMoreDonors = useCallback(async () => {
+    if (loadingMoreDonors || donorPage >= donorTotalPages) return
+    setLoadingMoreDonors(true)
+    try {
+      const nextPage = donorPage + 1
+      const res = await apiService.getDonors(
+        { ...donorFilters, page: String(nextPage), limit: '50' },
+        handleUnauthorized
+      )
+      setDonors((prev) => {
+        const existingIds = new Set(prev.map((p) => p.donor_id))
+        const fresh = res.donors.filter((item) => !existingIds.has(item.donor_id))
+        return [...prev, ...fresh]
+      })
+      setDonorTotal(res.total)
+      setDonorPage(res.page)
+      setDonorTotalPages(res.totalPages)
+    } catch {
+      // ignore scroll fetch errors
+    } finally {
+      setLoadingMoreDonors(false)
+    }
+  }, [loadingMoreDonors, donorPage, donorTotalPages, donorFilters, handleUnauthorized])
+
+  const handleLoadAllDonors = async () => {
+    if (loadingMoreDonors || donors.length >= donorTotal) return
+    setLoadingMoreDonors(true)
+    try {
+      const res = await apiService.getDonors(
+        { ...donorFilters, page: '1', limit: String(Math.max(donorTotal, 5000)) },
+        handleUnauthorized
+      )
+      setDonors(res.donors)
+      setDonorTotal(res.total)
+      setDonorPage(res.page)
+      setDonorTotalPages(res.totalPages)
+    } catch (err: any) {
+      alert(err.message)
+    } finally {
+      setLoadingMoreDonors(false)
     }
   }
 
@@ -230,6 +285,11 @@ export const App: React.FC = () => {
             {activeTab === 'donors' && (
               <DonorListView
                 donors={donors}
+                totalDonors={donorTotal}
+                hasMore={donorPage < donorTotalPages}
+                loadingMore={loadingMoreDonors}
+                onLoadMore={handleLoadMoreDonors}
+                onLoadAll={handleLoadAllDonors}
                 categories={categories}
                 selectedDonorIds={selectedDonorIds}
                 setSelectedDonorIds={setSelectedDonorIds}
