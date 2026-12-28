@@ -1,4 +1,4 @@
-import { Donor, DonorCategory, NGOEvent, DashboardMetrics, GreetingItem, User, WhatsAppStatus, WhatsAppMessageLog } from '../types'
+import { Donor, DonorCategory, NGOEvent, DashboardMetrics, GreetingItem, User, WhatsAppStatus, WhatsAppMessageLog, GoogleDriveStatus, DbBackupFile } from '../types'
 
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
@@ -322,6 +322,37 @@ export const apiService = {
       )
     ).toString()
     const payload = await apiFetch(`/whatsapp/history${query ? `?${query}` : ''}`, {}, onUnauthorized)
+    return payload?.data ?? payload
+  },
+
+  // Google Drive DB Backup & Restore (Admin only)
+  getGoogleDriveStatus: async (onUnauthorized?: () => void): Promise<GoogleDriveStatus> => {
+    const payload = await apiFetch('/backup/google-drive/status', {}, onUnauthorized)
+    return payload?.data ?? payload
+  },
+
+  getGoogleDriveAuthUrl: async (onUnauthorized?: () => void): Promise<{ authUrl: string; redirectUri: string }> => {
+    const payload = await apiFetch('/backup/google-drive/auth-url', {}, onUnauthorized)
+    return payload?.data ?? payload
+  },
+
+  disconnectGoogleDrive: async (onUnauthorized?: () => void): Promise<GoogleDriveStatus> => {
+    const payload = await apiFetch('/backup/google-drive/disconnect', { method: 'POST' }, onUnauthorized)
+    return payload?.data ?? payload
+  },
+
+  triggerDbBackup: async (onUnauthorized?: () => void): Promise<{ fileName: string; fileId?: string; sizeBytes?: number; webViewLink?: string; cleanedCount: number }> => {
+    const payload = await apiFetch('/backup/backup-now', { method: 'POST' }, onUnauthorized)
+    return payload?.data ?? payload
+  },
+
+  listDbBackups: async (onUnauthorized?: () => void): Promise<DbBackupFile[]> => {
+    const payload = await apiFetch('/backup/list', {}, onUnauthorized)
+    return payload?.data ?? payload ?? []
+  },
+
+  restoreDbBackup: async (fileId: string, onUnauthorized?: () => void): Promise<{ success: boolean; message: string; bytesRestored: number }> => {
+    const payload = await apiFetch(`/backup/restore/${encodeURIComponent(fileId)}`, { method: 'POST' }, onUnauthorized)
     return payload?.data ?? payload
   }
 }

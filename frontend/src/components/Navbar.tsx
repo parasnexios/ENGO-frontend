@@ -14,7 +14,8 @@ import {
   X,
   Plus,
   QrCode,
-  ShieldCheck
+  ShieldCheck,
+  HardDrive
 } from 'lucide-react'
 
 interface NavbarProps {
@@ -59,7 +60,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           { id: 'events' as ActiveTab, label: 'Events & Camps', icon: <Calendar size={18} /> },
           { id: 'stickers' as ActiveTab, label: 'Stickers & Labels', icon: <Printer size={18} /> },
           { id: 'whatsapp' as ActiveTab, label: 'WhatsApp Web', icon: <QrCode size={18} /> },
-          { id: 'users' as ActiveTab, label: 'Data Entry Users', icon: <ShieldCheck size={18} /> }
+          { id: 'users' as ActiveTab, label: 'Data Entry Users', icon: <ShieldCheck size={18} /> },
+          { id: 'backup' as ActiveTab, label: 'DB Backup & Restore', icon: <HardDrive size={18} /> }
         ]
       : [])
   ]

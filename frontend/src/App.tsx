@@ -11,6 +11,7 @@ import { EventView } from './components/EventView'
 import { StickerPrintView } from './components/StickerPrintView'
 import { WhatsAppView } from './components/WhatsAppView'
 import { UsersView } from './components/UsersView'
+import { BackupView } from './components/BackupView'
 import { AddDonorModal } from './components/AddDonorModal'
 
 export const App: React.FC = () => {
@@ -278,6 +279,10 @@ export const App: React.FC = () => {
 
             {isAdmin && activeTab === 'users' && (
               <UsersView currentUser={currentUser} onUnauthorized={handleUnauthorized} />
+            )}
+
+            {isAdmin && activeTab === 'backup' && (
+              <BackupView onUnauthorized={handleUnauthorized} onDataRestored={() => loadAllData()} />
             )}
           </>
         ) : null}

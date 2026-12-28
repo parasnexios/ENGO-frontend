@@ -98,4 +98,21 @@ export interface WhatsAppMessageLog {
   created_at: string
 }
 
-export type ActiveTab = 'dashboard' | 'donors' | 'categories' | 'greetings' | 'events' | 'stickers' | 'whatsapp' | 'users'
+export interface GoogleDriveStatus {
+  hasOAuthClient: boolean
+  hasRefreshToken: boolean
+  oauthValid: boolean
+  connectedEmail?: string
+  oauthError?: string
+  folderId: string
+}
+
+export interface DbBackupFile {
+  id: string
+  name: string
+  createdTime: string
+  sizeBytes: number
+  webViewLink?: string
+}
+
+export type ActiveTab = 'dashboard' | 'donors' | 'categories' | 'greetings' | 'events' | 'stickers' | 'whatsapp' | 'users' | 'backup'
