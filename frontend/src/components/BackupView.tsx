@@ -178,7 +178,9 @@ export const BackupView: React.FC<BackupViewProps> = ({ onUnauthorized, onDataRe
                 Not Connected
               </span>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                {driveStatus?.oauthError || 'Click "Login with Google Drive" to authorize backups with your email.'}
+                {typeof driveStatus?.oauthError === 'string'
+                  ? driveStatus.oauthError
+                  : (driveStatus?.oauthError as any)?.message || 'Click "Login with Google Drive" to authorize backups with your email.'}
               </p>
             </div>
           )}
