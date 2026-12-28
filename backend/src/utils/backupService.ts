@@ -1,4 +1,5 @@
-import { Pool } from 'pg'
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { Pool } = require('pg')
 import zlib from 'zlib'
 import { logger } from './logger'
 import { withDriveRetry, DEFAULT_FOLDER_ID, uploadFileToDrive, deleteDriveFile, getDriveFileBuffer } from './googleDriveService'
@@ -90,7 +91,7 @@ export async function generateDatabaseSqlDump(): Promise<string> {
       ORDER BY tablename ASC;
     `)
 
-    const tableNames: string[] = tablesRes.rows.map((r) => r.tablename)
+    const tableNames: string[] = tablesRes.rows.map((r: any) => r.tablename)
     let dump = `-- ========================================================\n`
     dump += `-- PostgreSQL Database Backup: engo\n`
     dump += `-- Generated at: ${new Date().toISOString()}\n`
