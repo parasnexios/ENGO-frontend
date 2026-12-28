@@ -210,7 +210,7 @@ export const BackupView: React.FC<BackupViewProps> = ({ onUnauthorized, onDataRe
           <div>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Saved Backups in Google Drive ({backups.length})</h3>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-              Up to 7 latest backups are retained automatically in your <code>engo_db_backup</code> folder.
+              Auto-backup runs daily at <strong>2:00 AM IST</strong> when connected. Up to 7 latest backups are retained automatically in your <code>engo_db_backup</code> folder.
             </p>
           </div>
         </div>
