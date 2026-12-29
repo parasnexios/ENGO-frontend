@@ -120,12 +120,9 @@ export const StickerPrintView: React.FC<StickerPrintViewProps> = ({ selectedDono
               }}
             >
               {/* Sticker Content */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                  {donor.name}
-                </h4>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>#{donor.donor_id}</span>
-              </div>
+              <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                {donor.name}
+              </h4>
 
               {donor.company_name && (
                 <p style={{ fontSize: '0.82rem', fontWeight: 600, color: '#cbd5e1' }}>
