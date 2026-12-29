@@ -1,8 +1,15 @@
 import { Donor, DonorCategory, NGOEvent, DashboardMetrics, GreetingItem, User, WhatsAppStatus, WhatsAppMessageLog, GoogleDriveStatus, DbBackupFile } from '../types'
 
+const getProdApiBase = () => {
+  if (typeof window !== 'undefined' && window.location.hostname === 'engo.cancercarefoundationrajkot.org') {
+    return 'https://api-engo.cancercarefoundationrajkot.org/engo/api/v1'
+  }
+  return 'https://api-engo.torqaev.in/engo/api/v1'
+}
+
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD ? 'https://api-engo.torqaev.in/engo/api/v1' : 'http://localhost:3000/engo/api/v1')
+  (import.meta.env.PROD ? getProdApiBase() : 'http://localhost:3000/engo/api/v1')
 
 // ─── Token helpers ────────────────────────────────────────────────────────────
 
