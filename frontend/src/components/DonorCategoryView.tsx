@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
 import { DonorCategory } from '../types'
-import { Plus, Briefcase, Stethoscope, Building2, UserCheck, FolderHeart, Edit2 } from 'lucide-react'
+import { Plus, Briefcase, Stethoscope, Building2, UserCheck, FolderHeart, Edit2, Trash2 } from 'lucide-react'
 
 interface DonorCategoryViewProps {
   categories: DonorCategory[]
   onAddCategory: (cat: Partial<DonorCategory>) => Promise<void> | void
   onUpdateCategory: (id: number, cat: Partial<DonorCategory>) => Promise<void>
+  onDeleteCategory: (id: number) => Promise<void>
   isAdmin?: boolean
 }
 
@@ -13,6 +14,7 @@ export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({
   categories,
   onAddCategory,
   onUpdateCategory,
+  onDeleteCategory,
   isAdmin = true
 }) => {
   const [showAddModal, setShowAddModal] = useState(false)
@@ -24,6 +26,7 @@ export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({
   const [editDescription, setEditDescription] = useState('')
   const [savingEdit, setSavingEdit] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault()
@@ -59,6 +62,16 @@ export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({
     }
   }
 
+  const handleDelete = async (cat: DonorCategory) => {
+    setDeleteError(null)
+    if (!window.confirm(`Are you sure you want to delete category "${cat.name}"?`)) return
+    try {
+      await onDeleteCategory(cat.category_id)
+    } catch (err: any) {
+      setDeleteError(err?.message || 'Failed to delete category.')
+    }
+  }
+
   const getCategoryIcon = (categoryName: string) => {
     const l = categoryName.toLowerCase()
     if (l.includes('doctor') || l.includes('med')) return <Stethoscope size={22} />
@@ -83,6 +96,31 @@ export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({
         </button>
       </div>
 
+      {deleteError && (
+        <div
+          style={{
+            background: 'rgba(239, 68, 68, 0.12)',
+            border: '1px solid rgba(239, 68, 68, 0.35)',
+            borderRadius: '10px',
+            color: '#fca5a5',
+            padding: '12px 16px',
+            fontSize: '0.875rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}
+        >
+          <span>{deleteError}</span>
+          <button
+            type="button"
+            onClick={() => setDeleteError(null)}
+            style={{ background: 'none', border: 'none', color: '#fca5a5', cursor: 'pointer', fontWeight: 700 }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* Categories Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
         {categories.map((cat) => (
@@ -96,15 +134,26 @@ export const DonorCategoryView: React.FC<DonorCategoryViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span className="badge badge-primary">Active</span>
                   {isAdmin && (
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      title="Edit category"
-                      onClick={() => openEditModal(cat)}
-                      style={{ padding: '4px 8px' }}
-                    >
-                      <Edit2 size={14} />
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        title="Edit category"
+                        onClick={() => openEditModal(cat)}
+                        style={{ padding: '4px 8px' }}
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        title="Delete category"
+                        onClick={() => handleDelete(cat)}
+                        style={{ padding: '4px 8px', color: '#ef4444' }}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

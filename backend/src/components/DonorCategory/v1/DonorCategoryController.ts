@@ -4,6 +4,7 @@ import { CustomRequest, CustomResponse } from '../../../environment'
 import { createResponse } from '../../../utils/helper'
 import { logger } from '../../../utils/logger'
 import { donorCategoryModel } from '../model'
+import { donorModel } from '../../Donor/model'
 import donorCategoryHelper from './DonorCategoryHelper'
 
 class DonorCategoryController {
@@ -89,7 +90,24 @@ class DonorCategoryController {
   async deleteCategory(req: CustomRequest, res: CustomResponse) {
     try {
       const { id } = req.params
-      await donorCategoryModel.delete({ category_id: id })
+      const categoryId = Number(id)
+      const existing = await donorCategoryModel.findOne({ condition: { category_id: categoryId } })
+      if (!existing) {
+        return createResponse(res, STATUS_CODES.NOT_FOUND, 'Donor category not found.')
+      }
+
+      const donorCount = await donorModel.count({
+        condition: { category_id: categoryId, is_active: true }
+      })
+      if (donorCount > 0) {
+        return createResponse(
+          res,
+          STATUS_CODES.CONFLICT,
+          `Cannot delete category "${existing.name}" because ${donorCount} donor record(s) are assigned to it.`
+        )
+      }
+
+      await donorCategoryModel.delete({ category_id: categoryId })
       return createResponse(res, STATUS_CODES.OK, 'Donor category deleted successfully.')
     } catch (error: any) {
       logger.error(__filename, 'deleteCategory', '', 'Error deleting donor category', error)

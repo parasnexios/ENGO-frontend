@@ -198,6 +198,11 @@ export const App: React.FC = () => {
     loadAllData()
   }
 
+  const handleDeleteCategory = async (id: number) => {
+    await apiService.deleteCategory(id, handleUnauthorized)
+    loadAllData()
+  }
+
   const handleCreateEvent = async (evData: Partial<NGOEvent>) => {
     try {
       await apiService.createEvent(evData, handleUnauthorized)
@@ -309,6 +314,7 @@ export const App: React.FC = () => {
                 categories={categories}
                 onAddCategory={handleCreateCategory}
                 onUpdateCategory={handleUpdateCategory}
+                onDeleteCategory={handleDeleteCategory}
                 isAdmin={isAdmin}
               />
             )}

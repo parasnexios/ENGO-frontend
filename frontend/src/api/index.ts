@@ -186,6 +186,10 @@ export const apiService = {
     return payload?.data ?? payload
   },
 
+  deleteCategory: async (id: number, onUnauthorized?: () => void): Promise<void> => {
+    await apiFetch(`/donor-category/${id}`, { method: 'DELETE' }, onUnauthorized)
+  },
+
   // Users (Admin only)
   getUsers: async (onUnauthorized?: () => void): Promise<User[]> => {
     const payload = await apiFetch('/user?show_all=true', {}, onUnauthorized)
